@@ -1,0 +1,232 @@
+================================================================================
+  INDUSTRY SENTIMENT SURVEY
+  Local vs Cloud AI in Biopharmaceutical Manufacturing
+
+  Academic Research — Anonymous Participation
+  Estimated completion time: 5–7 minutes
+================================================================================
+
+This survey is conducted as part of academic research on the deployment of localised
+large language models (LLMs) in biopharmaceutical manufacturing environments.
+All responses are completely anonymous. No personally identifiable information is
+collected or stored. Results will be reported only in aggregate form in a peer-reviewed
+academic paper.
+
+To participate, mark your selected answer(s) with an [X] and return this form by
+email or via the online submission link provided.
+
+--------------------------------------------------------------------------------
+SECTION 1 — ORGANISATION PROFILE
+--------------------------------------------------------------------------------
+
+Q1. What best describes your organisation?
+     (Select ONE)
+
+     [ ] Large pharma (>10,000 employees)
+     [ ] Mid-size pharma (1,000–10,000 employees)
+     [ ] Small / Emerging biotech (<1,000 employees)
+     [ ] CRO / CMO
+     [ ] Academic / Research institution
+     [ ] Regulatory body / Government
+     [ ] Other: _______________________________________________
+
+
+Q2. What is your role level?
+     (Select ONE)
+
+     [ ] C-Suite / VP
+     [ ] Director / Senior Manager
+     [ ] Manager / Scientist
+     [ ] Analyst / Associate
+     [ ] Student / Intern
+
+
+Q3. Which department are you primarily associated with?
+     (Select ONE)
+
+     [ ] Manufacturing / Operations
+     [ ] Quality / Regulatory Affairs
+     [ ] R&D / Drug Discovery
+     [ ] Clinical Development
+     [ ] IT / Data Science
+     [ ] Finance / Strategy
+     [ ] Other: _______________________________________________
+
+
+--------------------------------------------------------------------------------
+SECTION 2 — CURRENT AI DEPLOYMENT
+--------------------------------------------------------------------------------
+
+Q4. Does your organisation currently use AI / LLMs for data analysis?
+     (Select ONE)
+
+     [ ] Yes, actively in production
+     [ ] Yes, in pilot / evaluation
+     [ ] Planning to within the next 12 months
+     [ ] No plans currently
+
+
+Q5. What is your preferred AI deployment model?
+     (Select ONE)
+
+     [ ] Fully on-premises / local (no data leaves the organisation)
+     [ ] Hybrid (on-premises + managed private cloud)
+     [ ] Managed private cloud (e.g. Azure OpenAI, AWS Bedrock)
+     [ ] Public cloud API (e.g. OpenAI GPT-4, Google Gemini)
+     [ ] No preference / unsure
+
+
+Q6. How sensitive is the manufacturing data your team works with?
+     (Select ONE)
+
+     [ ] Highly sensitive (IP, proprietary formulations, clinical data)
+     [ ] Moderately sensitive (operational metrics, batch records)
+     [ ] Low sensitivity (aggregated / anonymised data only)
+     [ ] Unsure
+
+
+--------------------------------------------------------------------------------
+SECTION 3 — ADOPTION BARRIERS
+--------------------------------------------------------------------------------
+
+Q7. What are the top barriers to AI adoption in your organisation?
+     (Select ALL that apply)
+
+     [ ] Lack of skilled personnel (AI/ML expertise)
+     [ ] Data silos / fragmented datasets
+     [ ] Cultural resistance / change management challenges
+     [ ] Regulatory uncertainty (GxP, FDA, EU AI Act)
+     [ ] Budget / cost constraints
+     [ ] Data privacy or security concerns
+     [ ] Lack of management buy-in
+     [ ] Integration challenges with legacy systems
+     [ ] No significant barriers
+
+
+Q8. How concerned is your organisation about AI regulatory compliance?
+     (EU AI Act, FDA AI guidance, GxP requirements)
+     (Circle or mark ONE number)
+
+     1          2          3          4          5
+     |__________|__________|__________|__________|
+  Not at all                              Extremely
+  concerned                               concerned
+
+     Your answer: _____
+
+
+Q9. How significant is the AI skills gap in your organisation?
+     (Circle or mark ONE number)
+
+     1          2          3          4          5
+     |__________|__________|__________|__________|
+   No gap                              Critical gap
+   at all                              — major obstacle
+
+     Your answer: _____
+
+
+--------------------------------------------------------------------------------
+SECTION 4 — LOCAL vs CLOUD AI SENTIMENT
+--------------------------------------------------------------------------------
+
+Q10. What is the most important benefit of local / on-premises AI for your use case?
+      (Select ONE)
+
+      [ ] Data sovereignty and IP protection
+      [ ] Regulatory compliance (GxP, HIPAA, GDPR)
+      [ ] Lower long-term total cost of ownership
+      [ ] Reduced inference latency
+      [ ] No dependency on internet connectivity or third-party providers
+      [ ] Local / on-premises AI is not a priority for us
+
+
+Q11. What is your primary concern with public cloud AI APIs?
+      (Select ONE)
+
+      [ ] Sensitive data leaves the organisation
+      [ ] Vendor lock-in and service dependency
+      [ ] Unpredictable or escalating costs
+      [ ] Hallucination / accuracy risk for regulated decisions
+      [ ] Compliance risk (data residency, audit trail)
+      [ ] No significant concern with cloud AI
+
+
+Q12. If your organisation uses or has evaluated local AI models, how would you rate
+      their performance compared to cloud-based alternatives?
+      (Leave blank if not applicable)
+      (Circle or mark ONE number)
+
+      1          2          3          4          5
+      |__________|__________|__________|__________|
+  Much worse                          Better than
+  than cloud     Comparable            cloud
+
+      Your answer: _____ (or N/A)
+
+
+Q13. How important is "sovereign AI" — complete on-premises control of models and
+      data — to your organisation's AI strategy?
+      (Circle or mark ONE number)
+
+      1          2          3          4          5
+      |__________|__________|__________|__________|
+   Not                                  Strategic
+   important                            priority
+
+      Your answer: _____
+
+
+--------------------------------------------------------------------------------
+SECTION 5 — INVESTMENT AND FUTURE PLANS
+--------------------------------------------------------------------------------
+
+Q14. What is AI's priority level in your organisation's technology investment for
+      2025–2026?
+      (Select ONE)
+
+      [ ] #1 investment priority
+      [ ] Top 3 investment priorities
+      [ ] Important but not a top priority
+      [ ] Low priority
+      [ ] No AI investment planned
+
+
+Q15. What ROI timeline does your organisation expect for local AI deployment?
+      (Select ONE — leave blank if not applicable)
+
+      [ ] Less than 3 months
+      [ ] 3–6 months
+      [ ] 6–12 months
+      [ ] 1–2 years
+      [ ] More than 2 years
+      [ ] Unsure / not yet evaluated
+
+
+Q16. (Optional) Any additional comments on local AI deployment in biopharma
+      manufacturing? What would make you more likely to adopt a fully localised
+      AI data analytics platform?
+
+      ________________________________________________________________________
+      ________________________________________________________________________
+      ________________________________________________________________________
+      ________________________________________________________________________
+      ________________________________________________________________________
+
+
+================================================================================
+  SUBMISSION INSTRUCTIONS
+================================================================================
+
+  Option A — Online form: [LINK TO BE INSERTED — see online submission portal]
+
+  Option B — Email: Return this completed form by email. All submissions are
+  anonymised on receipt; your email address is not stored alongside your answers.
+
+  Thank you for your participation. Your responses directly contribute to
+  published academic research on AI adoption in biopharmaceutical manufacturing.
+
+  Study reference: "Benchmarking Localised LLMs for NLQ-to-SQL in Biopharma
+  Manufacturing" — submitted to JMIR Medical Informatics, 2026.
+
+================================================================================

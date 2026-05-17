@@ -1,0 +1,1434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI Data Analyst — Pharma Manufacturing Intelligence</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg:#0d1117; --surface:#161b22; --surface2:#1c2333; --surface3:#21262d;
+    --border:#30363d; --accent:#2f81f7; --accent2:#388bfd;
+    --green:#3fb950; --red:#f85149; --yellow:#d29922; --orange:#f0883e; --purple:#a371f7;
+    --text:#e6edf3; --muted:#8b949e; --sidebar-w:220px;
+  }
+  body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; background:var(--bg); color:var(--text); height:100vh; overflow:hidden; }
+
+  /* LOGIN */
+  #login-screen { display:flex; align-items:center; justify-content:center; height:100vh; }
+  .login-card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:44px 48px; width:400px; box-shadow:0 24px 64px rgba(0,0,0,0.6); }
+  .login-logo { text-align:center; margin-bottom:32px; }
+  .login-logo .icon { font-size:36px; display:block; margin-bottom:8px; }
+  .login-logo h1 { font-size:18px; font-weight:700; }
+  .login-logo p { font-size:12px; color:var(--muted); margin-top:4px; }
+  .form-group { margin-bottom:16px; }
+  .form-group label { display:block; font-size:12px; color:var(--muted); margin-bottom:6px; font-weight:500; }
+  .form-group input { width:100%; padding:10px 14px; background:var(--bg); border:1px solid var(--border); border-radius:8px; color:var(--text); font-size:14px; outline:none; transition:border-color .15s; }
+  .form-group input:focus { border-color:var(--accent); }
+  .btn-primary { width:100%; padding:11px; background:var(--accent); color:#fff; border:none; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer; transition:background .15s; margin-top:4px; }
+  .btn-primary:hover { background:var(--accent2); }
+  .btn-primary:disabled { opacity:.5; cursor:default; }
+  #login-error { color:var(--red); font-size:13px; margin-top:12px; text-align:center; min-height:18px; }
+
+  /* APP */
+  #app { display:none; height:100vh; flex-direction:row; }
+  #app.visible { display:flex; }
+
+  /* SIDEBAR */
+  #sidebar { width:var(--sidebar-w); min-width:var(--sidebar-w); background:var(--surface); border-right:1px solid var(--border); display:flex; flex-direction:column; height:100vh; }
+  .sidebar-brand { padding:20px 16px 16px; border-bottom:1px solid var(--border); }
+  .sidebar-brand h1 { font-size:14px; font-weight:700; display:flex; align-items:center; gap:8px; }
+  .sidebar-brand h1 .dot { width:8px; height:8px; border-radius:50%; background:var(--green); }
+  .sidebar-brand .sub { font-size:10px; color:var(--muted); margin-top:2px; margin-left:16px; }
+  .nav-section { padding:12px 10px 4px; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.8px; color:var(--muted); }
+  .nav-items { padding:0 8px; }
+  .nav-item { display:flex; align-items:center; gap:10px; width:100%; text-align:left; background:none; border:none; padding:10px 12px; color:var(--muted); font-size:13px; font-weight:500; cursor:pointer; border-radius:8px; transition:all .12s; margin-bottom:2px; }
+  .nav-item:hover { background:var(--surface2); color:var(--text); }
+  .nav-item.active { background:rgba(47,129,247,0.12); color:var(--accent); font-weight:600; }
+  .nav-item .nav-icon { width:18px; text-align:center; font-size:15px; }
+  .nav-item .nav-badge { margin-left:auto; font-size:10px; background:var(--surface3); padding:2px 7px; border-radius:10px; color:var(--muted); }
+  .nav-item.active .nav-badge { background:rgba(47,129,247,0.2); color:var(--accent); }
+  .sidebar-user { margin-top:auto; padding:12px 16px; border-top:1px solid var(--border); display:flex; align-items:center; gap:10px; }
+  .sidebar-user .avatar { width:32px; height:32px; border-radius:50%; background:var(--accent); display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; color:#fff; }
+  .sidebar-user .info { flex:1; min-width:0; }
+  .sidebar-user .name { font-size:12px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .sidebar-user .role { font-size:10px; color:var(--muted); }
+  .btn-logout { background:none; border:none; color:var(--muted); font-size:16px; cursor:pointer; padding:4px; border-radius:6px; }
+  .btn-logout:hover { color:var(--red); }
+
+  /* MAIN */
+  #main { flex:1; display:flex; flex-direction:column; min-width:0; height:100vh; }
+
+  /* TOPBAR */
+  #topbar { padding:10px 24px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; flex-shrink:0; }
+  .topbar-left { display:flex; align-items:center; gap:16px; }
+  .topbar-title { font-size:15px; font-weight:700; }
+  .topbar-subtitle { font-size:11px; color:var(--muted); }
+  .tab-bar { display:flex; gap:2px; background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:3px; }
+  .tab-btn { padding:6px 16px; border:none; border-radius:6px; font-size:12px; font-weight:600; cursor:pointer; background:none; color:var(--muted); transition:all .15s; }
+  .tab-btn:hover { color:var(--text); background:var(--surface2); }
+  .tab-btn.active { background:var(--accent); color:#fff; }
+  .topbar-right { display:flex; align-items:center; gap:14px; }
+  .status-indicators { display:flex; gap:12px; }
+  .status-item { font-size:11px; display:flex; align-items:center; gap:4px; }
+  .status-dot { width:6px; height:6px; border-radius:50%; background:var(--muted); }
+  .status-dot.ok { background:var(--green); } .status-dot.err { background:var(--red); }
+
+  /* ENGINE */
+  .engine-selector { display:flex; gap:3px; background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:3px; }
+  .engine-btn { padding:5px 12px; border:none; border-radius:6px; font-size:11px; font-weight:600; cursor:pointer; background:none; color:var(--muted); transition:all .15s; display:flex; align-items:center; gap:5px; }
+  .engine-btn:hover { color:var(--text); background:var(--surface2); }
+  .engine-btn.active { background:var(--accent); color:#fff; }
+  .engine-btn.disabled { opacity:.35; cursor:not-allowed; }
+  .engine-btn .edot { width:5px; height:5px; border-radius:50%; background:var(--muted); }
+  .engine-btn .edot.ok { background:var(--green); } .engine-btn .edot.err { background:var(--red); }
+  .engine-btn.active .edot.ok { background:#90ee90; }
+  .engine-scope { font-size:10px; color:var(--yellow); font-weight:500; }
+
+  /* CONTENT */
+  #content { flex:1; overflow:hidden; position:relative; }
+  .panel { display:none; height:100%; flex-direction:column; }
+  .panel.active { display:flex; }
+
+  /* ── FILTER BAR ── */
+  .filter-bar {
+    padding:10px 24px; background:var(--surface); border-bottom:1px solid var(--border);
+    display:flex; flex-wrap:wrap; gap:8px; align-items:center; flex-shrink:0;
+  }
+  .filter-group { display:flex; align-items:center; gap:4px; }
+  .filter-label { font-size:10px; color:var(--muted); text-transform:uppercase; font-weight:600; letter-spacing:.3px; white-space:nowrap; }
+  .filter-select {
+    background:var(--bg); border:1px solid var(--border); border-radius:6px;
+    color:var(--text); font-size:12px; padding:5px 8px; outline:none; min-width:110px; max-width:180px;
+    cursor:pointer; transition:border-color .15s;
+  }
+  .filter-select:focus { border-color:var(--accent); }
+  .filter-input {
+    background:var(--bg); border:1px solid var(--border); border-radius:6px;
+    color:var(--text); font-size:12px; padding:5px 8px; outline:none; width:120px;
+  }
+  .filter-input:focus { border-color:var(--accent); }
+  .filter-btn {
+    padding:5px 14px; border:1px solid var(--accent); border-radius:6px;
+    background:rgba(47,129,247,0.1); color:var(--accent); font-size:11px; font-weight:600;
+    cursor:pointer; transition:all .15s;
+  }
+  .filter-btn:hover { background:var(--accent); color:#fff; }
+  .filter-btn.reset { border-color:var(--border); color:var(--muted); background:none; }
+  .filter-btn.reset:hover { border-color:var(--red); color:var(--red); }
+  .filter-count { font-size:10px; color:var(--accent); font-weight:600; margin-left:4px; }
+
+  /* DASHBOARD */
+  .dashboard { overflow-y:auto; padding:20px 24px; flex:1; }
+  .kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; margin-bottom:20px; }
+  .kpi-card { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:16px 18px; transition:all .2s; cursor:default; }
+  .kpi-card:hover { border-color:var(--accent); transform:translateY(-1px); box-shadow:0 4px 12px rgba(0,0,0,0.3); }
+  .kpi-label { font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; font-weight:600; }
+  .kpi-value { font-size:24px; font-weight:700; margin-top:4px; line-height:1.1; }
+  .kpi-trend { font-size:10px; margin-top:3px; }
+  .kpi-trend.up { color:var(--green); } .kpi-trend.down { color:var(--red); }
+
+  .chart-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(440px,1fr)); gap:14px; }
+  .dash-chart {
+    background:var(--surface); border:1px solid var(--border); border-radius:10px;
+    padding:0; overflow:hidden; position:relative; transition:border-color .2s;
+  }
+  .dash-chart:hover { border-color:rgba(47,129,247,0.4); }
+  .dash-chart-header {
+    display:flex; align-items:center; justify-content:space-between;
+    padding:12px 16px 8px; border-bottom:1px solid var(--border);
+  }
+  .dash-chart-title { font-size:12px; font-weight:600; color:var(--muted); }
+  .dash-chart-tools { display:flex; gap:4px; }
+  .dash-chart-tools button {
+    background:none; border:1px solid transparent; color:var(--muted); border-radius:4px;
+    padding:2px 6px; font-size:11px; cursor:pointer; transition:all .15s;
+  }
+  .dash-chart-tools button:hover { color:var(--text); border-color:var(--border); }
+  .dash-chart-tools button.active { color:var(--accent); border-color:var(--accent); }
+  .dash-chart-body { padding:8px 12px 12px; }
+  .dash-chart-container { width:100%; height:300px; }
+  .dash-chart.expanded .dash-chart-container { height:500px; }
+
+  /* Fullscreen */
+  .chart-fullscreen-overlay { position:fixed; inset:0; z-index:9999; background:var(--bg); display:flex; flex-direction:column; padding:16px; }
+  .chart-fullscreen-overlay .dash-chart-container { flex:1; height:auto !important; }
+  .chart-fullscreen-overlay .dash-chart-header { padding:8px 0; }
+
+  /* CHAT */
+  .chat-panel { display:flex; flex-direction:column; height:100%; }
+  .chat-area { flex:1; overflow-y:auto; padding:24px; display:flex; flex-direction:column; gap:18px; scroll-behavior:smooth; }
+  .welcome-msg { text-align:center; padding:48px 0 24px; color:var(--muted); }
+  .welcome-msg h2 { font-size:20px; color:var(--text); margin-bottom:8px; }
+  .welcome-msg p { font-size:13px; }
+  .msg { display:flex; flex-direction:column; max-width:100%; }
+  .msg.user { align-self:flex-end; align-items:flex-end; }
+  .msg.assistant { align-self:flex-start; align-items:flex-start; }
+  .msg-bubble { padding:12px 16px; border-radius:12px; font-size:14px; line-height:1.6; max-width:640px; }
+  .msg.user .msg-bubble { background:var(--accent); color:#fff; border-bottom-right-radius:3px; }
+  .msg.assistant .msg-bubble { background:var(--surface); border:1px solid var(--border); border-bottom-left-radius:3px; width:100%; max-width:95%; }
+  .msg-meta { font-size:11px; color:var(--muted); margin-top:4px; padding:0 4px; }
+  .explanation { margin-bottom:12px; color:var(--text); }
+  .chart-wrap { margin:12px 0; background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:12px; position:relative; resize:both; overflow:hidden; min-width:340px; min-height:320px; }
+  .chart-toolbar { display:flex; justify-content:flex-end; gap:6px; margin-bottom:6px; }
+  .chart-toolbar button { background:var(--surface); border:1px solid var(--border); color:var(--muted); border-radius:4px; padding:3px 8px; font-size:11px; cursor:pointer; transition:all .15s; }
+  .chart-toolbar button:hover { color:var(--text); border-color:var(--accent); }
+  .chart-container { width:100%; height:480px; }
+  details { margin-top:8px; }
+  details summary { cursor:pointer; font-size:12px; color:var(--muted); user-select:none; padding:4px 0; list-style:none; display:flex; align-items:center; gap:6px; }
+  details summary::before { content:"\25B6"; font-size:9px; transition:transform .15s; }
+  details[open] summary::before { transform:rotate(90deg); }
+  details summary:hover { color:var(--text); }
+  .sql-block { margin-top:8px; background:var(--bg); border:1px solid var(--border); border-radius:6px; padding:12px; font-family:"SFMono-Regular",Consolas,monospace; font-size:12px; color:#79c0ff; overflow-x:auto; white-space:pre-wrap; word-break:break-all; }
+  .table-wrap { margin-top:8px; overflow-x:auto; border:1px solid var(--border); border-radius:8px; max-height:280px; overflow-y:auto; }
+  table { width:100%; border-collapse:collapse; font-size:12px; }
+  thead { position:sticky; top:0; z-index:1; }
+  th { background:var(--surface2); padding:8px 12px; text-align:left; font-weight:600; color:var(--muted); border-bottom:1px solid var(--border); white-space:nowrap; }
+  td { padding:7px 12px; border-bottom:1px solid rgba(48,54,61,0.5); color:var(--text); max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  tr:last-child td { border-bottom:none; }
+  tr:nth-child(even) td { background:rgba(255,255,255,0.02); }
+  tr:hover td { background:rgba(47,129,247,0.07); }
+  .row-count-note { font-size:11px; color:var(--muted); margin-top:6px; }
+  .error-bubble { background:rgba(248,81,73,0.1); border:1px solid rgba(248,81,73,0.3); border-radius:8px; padding:12px 16px; color:var(--red); font-size:13px; }
+  .typing-indicator { display:flex; align-items:center; gap:5px; padding:14px 18px; background:var(--surface); border:1px solid var(--border); border-radius:12px; border-bottom-left-radius:3px; width:fit-content; }
+  .typing-indicator span { width:7px; height:7px; background:var(--muted); border-radius:50%; animation:bounce .9s infinite; }
+  .typing-indicator span:nth-child(2) { animation-delay:.15s; }
+  .typing-indicator span:nth-child(3) { animation-delay:.3s; }
+  @keyframes bounce { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-6px)} }
+  .input-bar { padding:14px 24px; border-top:1px solid var(--border); background:var(--bg); flex-shrink:0; }
+  .input-row { display:flex; gap:10px; align-items:flex-end; background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:10px 14px; transition:border-color .15s; }
+  .input-row:focus-within { border-color:var(--accent); }
+  .msg-input { flex:1; background:none; border:none; outline:none; color:var(--text); font-size:14px; resize:none; min-height:22px; max-height:120px; line-height:1.5; font-family:inherit; }
+  .msg-input::placeholder { color:var(--muted); }
+  .send-btn { background:var(--accent); border:none; border-radius:8px; color:#fff; padding:7px 16px; font-size:13px; font-weight:600; cursor:pointer; flex-shrink:0; transition:background .15s; }
+  .send-btn:hover:not(:disabled) { background:var(--accent2); }
+  .send-btn:disabled { opacity:.4; cursor:default; }
+  .spinner { display:none; width:16px; height:16px; border:2px solid rgba(255,255,255,.3); border-top-color:#fff; border-radius:50%; animation:spin .7s linear infinite; }
+  .send-btn.loading .spinner { display:inline-block; }
+  .send-btn.loading .btn-text { display:none; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .suggestions { display:flex; flex-wrap:wrap; gap:8px; padding:8px 24px 0; }
+  .suggestion-chip { background:var(--surface); border:1px solid var(--border); border-radius:20px; padding:6px 14px; font-size:12px; color:var(--muted); cursor:pointer; transition:all .15s; }
+  .suggestion-chip:hover { border-color:var(--accent); color:var(--text); }
+  .dash-loading { display:flex; align-items:center; justify-content:center; height:200px; color:var(--muted); font-size:14px; }
+  .dash-loading .spinner-lg { width:24px; height:24px; border:3px solid var(--border); border-top-color:var(--accent); border-radius:50%; animation:spin .8s linear infinite; margin-right:12px; }
+  ::-webkit-scrollbar { width:6px; height:6px; }
+  ::-webkit-scrollbar-track { background:transparent; }
+  ::-webkit-scrollbar-thumb { background:var(--border); border-radius:3px; }
+  ::-webkit-scrollbar-thumb:hover { background:var(--muted); }
+
+  /* ── RESEARCH MODULE ── */
+  .research-panel { display:flex; flex-direction:column; height:100%; overflow:hidden; }
+  .research-tabs { display:flex; gap:2px; padding:12px 24px 0; border-bottom:1px solid var(--border); background:var(--surface); flex-shrink:0; }
+  .research-tab { padding:8px 18px 10px; border:none; border-bottom:2px solid transparent; font-size:13px; font-weight:600; cursor:pointer; background:none; color:var(--muted); transition:all .15s; margin-bottom:-1px; }
+  .research-tab:hover { color:var(--text); }
+  .research-tab.active { color:var(--accent); border-bottom-color:var(--accent); }
+  .research-body { flex:1; overflow-y:auto; padding:24px; }
+  .research-section { display:none; }
+  .research-section.active { display:block; }
+
+  /* Benchmark */
+  .bench-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; flex-wrap:wrap; gap:12px; }
+  .bench-title { font-size:16px; font-weight:700; }
+  .bench-subtitle { font-size:12px; color:var(--muted); margin-top:2px; }
+  .bench-actions { display:flex; gap:8px; align-items:center; }
+  .btn-run { padding:8px 20px; background:var(--accent); border:none; border-radius:8px; color:#fff; font-size:13px; font-weight:600; cursor:pointer; transition:background .15s; }
+  .btn-run:hover:not(:disabled) { background:var(--accent2); }
+  .btn-run:disabled { opacity:.5; cursor:default; }
+  .bench-progress { font-size:12px; color:var(--muted); display:none; }
+  .bench-progress.active { display:block; }
+
+  .model-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:12px; margin-bottom:24px; }
+  .model-card { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:16px 20px; }
+  .model-card.primary { border-color:rgba(47,129,247,0.4); }
+  .model-card-name { font-size:14px; font-weight:700; display:flex; align-items:center; gap:8px; }
+  .model-badge { font-size:9px; background:rgba(47,129,247,0.15); color:var(--accent); border-radius:10px; padding:2px 8px; font-weight:700; }
+  .model-badge.na { background:rgba(139,148,158,0.15); color:var(--muted); }
+  .model-metrics { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:14px; }
+  .metric-item { background:var(--bg); border-radius:6px; padding:8px 10px; }
+  .metric-label { font-size:9px; color:var(--muted); text-transform:uppercase; letter-spacing:.4px; font-weight:600; }
+  .metric-value { font-size:16px; font-weight:700; margin-top:2px; }
+  .metric-value.good { color:var(--green); }
+  .metric-value.warn { color:var(--yellow); }
+  .metric-value.bad { color:var(--red); }
+  .bench-table-wrap { overflow-x:auto; background:var(--surface); border:1px solid var(--border); border-radius:10px; margin-bottom:24px; }
+  .bench-table { width:100%; border-collapse:collapse; font-size:12px; }
+  .bench-table th { background:var(--surface2); padding:10px 14px; text-align:left; font-weight:600; color:var(--muted); border-bottom:1px solid var(--border); white-space:nowrap; }
+  .bench-table td { padding:9px 14px; border-bottom:1px solid rgba(48,54,61,0.5); }
+  .bench-table tr:last-child td { border-bottom:none; }
+  .bench-table tr:hover td { background:rgba(47,129,247,0.05); }
+  .bench-chart-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(380px,1fr)); gap:16px; margin-bottom:24px; }
+  .bench-chart-card { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:16px; }
+  .bench-chart-title { font-size:12px; font-weight:600; color:var(--muted); margin-bottom:8px; }
+  .bench-chart-canvas { width:100%; height:260px; }
+
+  /* Survey */
+  .survey-layout { display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+  @media (max-width:900px) { .survey-layout { grid-template-columns:1fr; } }
+  .survey-form-card { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:24px; }
+  .survey-results-card { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:24px; }
+  .card-title { font-size:15px; font-weight:700; margin-bottom:4px; }
+  .card-subtitle { font-size:12px; color:var(--muted); margin-bottom:20px; }
+  .survey-section-title { font-size:12px; font-weight:700; color:var(--accent); text-transform:uppercase; letter-spacing:.5px; margin:16px 0 10px; }
+  .survey-q { margin-bottom:14px; }
+  .survey-q label { display:block; font-size:13px; font-weight:500; margin-bottom:6px; }
+  .survey-q label .req { color:var(--red); }
+  .survey-select, .survey-textarea { width:100%; background:var(--bg); border:1px solid var(--border); border-radius:6px; color:var(--text); font-size:13px; padding:8px 10px; outline:none; transition:border-color .15s; font-family:inherit; }
+  .survey-select:focus, .survey-textarea:focus { border-color:var(--accent); }
+  .survey-textarea { resize:vertical; min-height:70px; }
+  .scale-row { display:flex; align-items:center; gap:10px; }
+  .scale-labels { display:flex; justify-content:space-between; font-size:10px; color:var(--muted); margin-top:3px; }
+  input[type=range].survey-range { flex:1; accent-color:var(--accent); }
+  .scale-val { font-size:14px; font-weight:700; color:var(--accent); min-width:18px; text-align:center; }
+  .checkbox-group { display:flex; flex-direction:column; gap:6px; }
+  .checkbox-item { display:flex; align-items:center; gap:8px; font-size:13px; cursor:pointer; }
+  .checkbox-item input[type=checkbox] { accent-color:var(--accent); width:14px; height:14px; cursor:pointer; }
+  .btn-submit-survey { padding:10px 28px; background:var(--green); border:none; border-radius:8px; color:#fff; font-size:13px; font-weight:600; cursor:pointer; transition:background .15s; margin-top:16px; }
+  .btn-submit-survey:hover:not(:disabled) { filter:brightness(1.1); }
+  .btn-submit-survey:disabled { opacity:.5; cursor:default; }
+  .survey-success { background:rgba(63,185,80,0.1); border:1px solid rgba(63,185,80,0.3); border-radius:8px; padding:12px 16px; color:var(--green); font-size:13px; margin-top:12px; display:none; }
+  .survey-success.show { display:block; }
+  .result-stat { display:flex; align-items:center; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--border); font-size:13px; }
+  .result-stat:last-child { border-bottom:none; }
+  .result-stat .stat-label { color:var(--muted); }
+  .result-stat .stat-val { font-weight:600; }
+  .result-bar-wrap { margin:6px 0; }
+  .result-bar-label { font-size:11px; color:var(--text); margin-bottom:3px; display:flex; justify-content:space-between; }
+  .result-bar-track { height:6px; background:var(--bg); border-radius:3px; overflow:hidden; }
+  .result-bar-fill { height:100%; background:var(--accent); border-radius:3px; transition:width .4s ease; }
+  .result-section { margin-bottom:20px; }
+  .result-section-title { font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; margin-bottom:10px; }
+  .no-data-msg { text-align:center; color:var(--muted); font-size:13px; padding:32px 0; }
+
+  /* Export */
+  .export-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:16px; }
+  .export-card { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:20px; }
+  .export-card-title { font-size:14px; font-weight:700; margin-bottom:6px; }
+  .export-card-desc { font-size:12px; color:var(--muted); margin-bottom:16px; line-height:1.5; }
+  .btn-export { padding:8px 20px; border:1px solid var(--accent); border-radius:8px; background:rgba(47,129,247,0.1); color:var(--accent); font-size:12px; font-weight:600; cursor:pointer; transition:all .15s; display:inline-block; }
+  .btn-export:hover { background:var(--accent); color:#fff; }
+  .export-format { font-size:10px; color:var(--muted); margin-top:8px; }
+</style>
+</head>
+<body>
+
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo"><span class="icon">&#9879;</span><h1>AI Data Analyst</h1><p>Pharma Manufacturing Intelligence Platform</p></div>
+    <form id="login-form" onsubmit="return false;">
+      <div class="form-group"><label>Username</label><input type="text" id="username" placeholder="testuser" autocomplete="username" /></div>
+      <div class="form-group"><label>Password</label><input type="password" id="password" placeholder="••••••••" autocomplete="current-password" /></div>
+      <button type="submit" class="btn-primary" id="login-btn" onclick="doLogin()">Sign In</button>
+      <div id="login-error"></div>
+    </form>
+  </div>
+</div>
+
+<div id="app">
+  <aside id="sidebar">
+    <div class="sidebar-brand"><h1><span class="dot"></span>AI Data Analyst</h1><div class="sub">Manufacturing Intelligence</div></div>
+    <div class="nav-section">Modules</div>
+    <div class="nav-items">
+      <button class="nav-item active" data-module="batch" onclick="switchModule('batch')"><span class="nav-icon">&#9879;</span>Batch Analytics<span class="nav-badge" id="badge-batch">--</span></button>
+      <button class="nav-item" data-module="mes" onclick="switchModule('mes')"><span class="nav-icon">&#9881;</span>MES Analytics<span class="nav-badge" id="badge-mes">--</span></button>
+      <button class="nav-item" data-module="cip" onclick="switchModule('cip')"><span class="nav-icon">&#9748;</span>CIP Analytics<span class="nav-badge" id="badge-cip">--</span></button>
+    </div>
+    <div class="nav-section">Research</div>
+    <div class="nav-items">
+      <button class="nav-item" data-module="research" onclick="switchModule('research')"><span class="nav-icon">&#128202;</span>LLM Benchmark<span class="nav-badge" id="badge-research" style="background:rgba(163,113,247,0.15);color:#a371f7">NEW</span></button>
+    </div>
+    <div class="sidebar-user">
+      <div class="avatar" id="user-avatar">?</div>
+      <div class="info"><div class="name" id="user-name">&mdash;</div><div class="role">analyst</div></div>
+      <button class="btn-logout" onclick="doLogout()" title="Sign Out">&#x2715;</button>
+    </div>
+  </aside>
+
+  <div id="main">
+    <div id="topbar">
+      <div class="topbar-left">
+        <div><div class="topbar-title" id="topbar-title">Batch Analytics</div><div class="topbar-subtitle" id="topbar-subtitle">PharmaBatches + Process Steps</div></div>
+        <div class="tab-bar">
+          <button class="tab-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">Dashboard</button>
+          <button class="tab-btn" data-tab="chat" onclick="switchTab('chat')">Chat</button>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="engine-selector" id="engine-selector">
+          <button class="engine-btn active" data-engine="local" onclick="setEngine('local')"><span class="edot" id="edot-local"></span>LocalAI</button>
+          <button class="engine-btn" data-engine="chatgpt" onclick="setEngine('chatgpt')"><span class="edot" id="edot-chatgpt"></span>ChatGPT</button>
+          <button class="engine-btn" data-engine="groq" onclick="setEngine('groq')"><span class="edot" id="edot-groq"></span>Groq</button>
+        </div>
+        <span class="engine-scope" id="engine-scope"></span>
+        <div class="status-indicators">
+          <div class="status-item"><span class="status-dot" id="dot-db"></span>DB</div>
+          <div class="status-item"><span class="status-dot" id="dot-auth"></span>Auth</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="content">
+      <!-- BATCH -->
+      <div class="panel active" id="panel-batch">
+        <div class="filter-bar" id="filterbar-batch"></div>
+        <div class="dashboard" id="dash-batch"><div class="dash-loading"><div class="spinner-lg"></div>Loading dashboard...</div></div>
+        <div class="chat-panel" id="chat-batch" style="display:none">
+          <div class="suggestions" id="suggestions-batch">
+            <button class="suggestion-chip" onclick="fillQ('batch','Show me all recalled batches')">Recalled batches</button>
+            <button class="suggestion-chip" onclick="fillQ('batch','QC failure rate by manufacturer as bar chart')">QC failure by manufacturer</button>
+            <button class="suggestion-chip" onclick="fillQ('batch','Average yield per process step')">Yield by step</button>
+            <button class="suggestion-chip" onclick="fillQ('batch','Pie chart of batch status')">Status pie</button>
+            <button class="suggestion-chip" onclick="fillQ('batch','Heatmap of drug class vs batch status')">Drug class heatmap</button>
+            <button class="suggestion-chip" onclick="fillQ('batch','Top 5 products with most deviations')">Top deviations</button>
+          </div>
+          <div class="chat-area" id="chatarea-batch"><div class="welcome-msg"><h2>Batch Analytics Chat</h2><p>Ask anything about batches, process steps, QC, yields, and deviations.</p></div></div>
+          <div class="input-bar"><div class="input-row"><textarea class="msg-input" id="input-batch" rows="1" placeholder="Ask about batch data..." onkeydown="handleKey(event,'batch')" oninput="autoResize(this)"></textarea><button class="send-btn" id="sendbtn-batch" onclick="sendMessage('batch')"><span class="btn-text">Ask</span><span class="spinner"></span></button></div></div>
+        </div>
+      </div>
+      <!-- MES -->
+      <div class="panel" id="panel-mes">
+        <div class="filter-bar" id="filterbar-mes"></div>
+        <div class="dashboard" id="dash-mes"><div class="dash-loading"><div class="spinner-lg"></div>Loading dashboard...</div></div>
+        <div class="chat-panel" id="chat-mes" style="display:none">
+          <div class="suggestions" id="suggestions-mes">
+            <button class="suggestion-chip" onclick="fillQ('mes','Overall OEE average')">OEE average</button>
+            <button class="suggestion-chip" onclick="fillQ('mes','Top 5 equipment with most downtime')">Top downtime</button>
+            <button class="suggestion-chip" onclick="fillQ('mes','Orders by status as pie')">Order status pie</button>
+            <button class="suggestion-chip" onclick="fillQ('mes','Downtime by reason category as bar')">Downtime Pareto</button>
+            <button class="suggestion-chip" onclick="fillQ('mes','Equipment utilization: running vs idle')">Utilization</button>
+            <button class="suggestion-chip" onclick="fillQ('mes','OEE by production line')">OEE by line</button>
+          </div>
+          <div class="chat-area" id="chatarea-mes"><div class="welcome-msg"><h2>MES Analytics Chat</h2><p>Ask about production orders, OEE, equipment, and downtime.</p></div></div>
+          <div class="input-bar"><div class="input-row"><textarea class="msg-input" id="input-mes" rows="1" placeholder="Ask about MES data..." onkeydown="handleKey(event,'mes')" oninput="autoResize(this)"></textarea><button class="send-btn" id="sendbtn-mes" onclick="sendMessage('mes')"><span class="btn-text">Ask</span><span class="spinner"></span></button></div></div>
+        </div>
+      </div>
+      <!-- CIP -->
+      <div class="panel" id="panel-cip">
+        <div class="filter-bar" id="filterbar-cip"></div>
+        <div class="dashboard" id="dash-cip"><div class="dash-loading"><div class="spinner-lg"></div>Loading dashboard...</div></div>
+        <div class="chat-panel" id="chat-cip" style="display:none">
+          <div class="suggestions" id="suggestions-cip">
+            <button class="suggestion-chip" onclick="fillQ('cip','CIP pass/fail rate as pie')">Pass/fail rate</button>
+            <button class="suggestion-chip" onclick="fillQ('cip','Avg cycle duration by recipe')">Duration by recipe</button>
+            <button class="suggestion-chip" onclick="fillQ('cip','Failed CIP cycles details')">Failed details</button>
+            <button class="suggestion-chip" onclick="fillQ('cip','Equipment with most CIP failures')">Equipment failures</button>
+            <button class="suggestion-chip" onclick="fillQ('cip','Temperature deviation by step')">Temp deviations</button>
+            <button class="suggestion-chip" onclick="fillQ('cip','Monthly CIP trend stacked bar')">Monthly trend</button>
+          </div>
+          <div class="chat-area" id="chatarea-cip"><div class="welcome-msg"><h2>CIP Analytics Chat</h2><p>Ask about cleaning cycles, compliance, conductivity, and chemical usage.</p></div></div>
+          <div class="input-bar"><div class="input-row"><textarea class="msg-input" id="input-cip" rows="1" placeholder="Ask about CIP data..." onkeydown="handleKey(event,'cip')" oninput="autoResize(this)"></textarea><button class="send-btn" id="sendbtn-cip" onclick="sendMessage('cip')"><span class="btn-text">Ask</span><span class="spinner"></span></button></div></div>
+        </div>
+      </div>
+
+      <!-- RESEARCH MODULE -->
+      <div class="panel" id="panel-research">
+        <div class="research-panel">
+          <div class="research-tabs">
+            <button class="research-tab active" data-rtab="benchmark" onclick="switchResearchTab('benchmark')">&#128202; Benchmark</button>
+            <button class="research-tab" data-rtab="survey" onclick="switchResearchTab('survey')">&#128203; Industry Survey</button>
+            <button class="research-tab" data-rtab="export" onclick="switchResearchTab('export')">&#128229; Export Data</button>
+          </div>
+          <div class="research-body">
+
+            <!-- BENCHMARK SECTION -->
+            <div class="research-section active" id="rsec-benchmark">
+              <div class="bench-header">
+                <div>
+                  <div class="bench-title">LLM Model Benchmark</div>
+                  <div class="bench-subtitle">ROUGE-L · Factual Consistency · TPS · TTFT · Hallucination Rate — measured on 30 biopharma NLQ questions</div>
+                </div>
+                <div class="bench-actions">
+                  <span class="bench-progress" id="bench-progress">Running...</span>
+                  <button class="btn-run" id="btn-run-bench" onclick="runBenchmark()">&#9654; Run Benchmark</button>
+                </div>
+              </div>
+
+              <div id="bench-model-cards" class="model-cards">
+                <div style="color:var(--muted);font-size:13px;padding:20px 0;">Loading model status...</div>
+              </div>
+
+              <div id="bench-summary-table" style="display:none">
+                <h3 style="font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px;">Cross-Model Comparison</h3>
+                <div class="bench-table-wrap">
+                  <table class="bench-table" id="bench-comparison-table">
+                    <thead><tr>
+                      <th>Model</th><th>ROUGE-L &#x2191;</th><th>Factual Consistency &#x2191;</th>
+                      <th>SQL Compliance %</th><th>Hallucination %</th><th>Avg TPS</th><th>Avg TTFT (ms)</th>
+                    </tr></thead>
+                    <tbody id="bench-table-body"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="bench-chart-grid" id="bench-charts" style="display:none">
+                <div class="bench-chart-card">
+                  <div class="bench-chart-title">ROUGE-L &amp; Factual Consistency by Model</div>
+                  <div class="bench-chart-canvas" id="bench-chart-quality"></div>
+                </div>
+                <div class="bench-chart-card">
+                  <div class="bench-chart-title">Speed: TPS &amp; TTFT (ms) by Model</div>
+                  <div class="bench-chart-canvas" id="bench-chart-speed"></div>
+                </div>
+                <div class="bench-chart-card">
+                  <div class="bench-chart-title">SQL Compliance vs Hallucination Rate (%)</div>
+                  <div class="bench-chart-canvas" id="bench-chart-compliance"></div>
+                </div>
+                <div class="bench-chart-card">
+                  <div class="bench-chart-title">ROUGE-L by Difficulty Level</div>
+                  <div class="bench-chart-canvas" id="bench-chart-difficulty"></div>
+                </div>
+              </div>
+
+              <div id="bench-per-question" style="display:none;margin-top:8px;">
+                <h3 style="font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px;">Per-Question Results</h3>
+                <div class="bench-table-wrap">
+                  <table class="bench-table" id="bench-pq-table">
+                    <thead><tr><th>ID</th><th>Module</th><th>Difficulty</th><th>Question</th><th>SQL Valid</th><th>ROUGE-L</th><th>FC</th><th>Hallucinated</th></tr></thead>
+                    <tbody id="bench-pq-body"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- SURVEY SECTION -->
+            <div class="research-section" id="rsec-survey">
+              <div class="survey-layout">
+                <!-- Form -->
+                <div class="survey-form-card">
+                  <div class="card-title">Submit Your Response</div>
+                  <div class="card-subtitle">Anonymous — takes ~3 minutes. Contributes to academic research on local AI in biopharma.</div>
+                  <div id="survey-form-content"></div>
+                  <button class="btn-submit-survey" id="btn-submit-survey" onclick="submitSurvey()">Submit Response</button>
+                  <div class="survey-success" id="survey-success">&#10003; Response recorded. Thank you for contributing to the research!</div>
+                </div>
+                <!-- Results -->
+                <div class="survey-results-card">
+                  <div class="card-title">Aggregated Results</div>
+                  <div class="card-subtitle" id="survey-resp-count">Loading responses...</div>
+                  <div id="survey-results-content"><div class="no-data-msg">No responses yet. Be the first!</div></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- EXPORT SECTION -->
+            <div class="research-section" id="rsec-export">
+              <h2 style="font-size:16px;font-weight:700;margin-bottom:6px;">Export Research Data</h2>
+              <p style="font-size:13px;color:var(--muted);margin-bottom:24px;">Download all collected research data for use in your paper, statistical analysis, or supplementary materials.</p>
+              <div class="export-grid">
+                <div class="export-card">
+                  <div class="export-card-title">&#128202; Benchmark Results</div>
+                  <div class="export-card-desc">All benchmark runs with per-question ROUGE-L, factual consistency, TPS, TTFT, and hallucination flags across all models.</div>
+                  <button class="btn-export" onclick="exportData('benchmark-json')">Download JSON</button>
+                  &nbsp;
+                  <button class="btn-export" onclick="exportData('benchmark-csv')">Download CSV</button>
+                  <div class="export-format">Format: JSON (full) · CSV (summary table)</div>
+                </div>
+                <div class="export-card">
+                  <div class="export-card-title">&#128203; Survey Responses</div>
+                  <div class="export-card-desc">Raw anonymous survey responses and aggregated results. Suitable for statistical analysis (SPSS, R, Python).</div>
+                  <button class="btn-export" onclick="exportData('survey-json')">Download JSON</button>
+                  &nbsp;
+                  <button class="btn-export" onclick="exportData('survey-csv')">Download CSV</button>
+                  <div class="export-format">Format: JSON (raw) · CSV (responses flat)</div>
+                </div>
+                <div class="export-card">
+                  <div class="export-card-title">&#128196; Audit Log Stats</div>
+                  <div class="export-card-desc">Aggregated query log data: engine usage, module distribution, error rate, average TPS/TTFT from live usage.</div>
+                  <button class="btn-export" onclick="exportData('audit-json')">Download JSON</button>
+                  <div class="export-format">Format: JSON</div>
+                </div>
+                <div class="export-card">
+                  <div class="export-card-title">&#128214; Benchmark Questions</div>
+                  <div class="export-card-desc">The 30 domain-specific NLQ test questions with reference SQL — suitable as supplementary material.</div>
+                  <button class="btn-export" onclick="exportData('questions-json')">Download JSON</button>
+                  <div class="export-format">Format: JSON</div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+const API = window.location.origin;
+const TOKEN_KEY='pharma_access_token', EXPIRY_KEY='pharma_token_expiry', USER_KEY='pharma_username';
+let _refreshTimer=null, _healthTimer=null, _chartInstances={}, _engine='local', _module='batch', _tab='dashboard';
+let _dashLoaded={}, _filterOptions={}, _activeFilters={batch:{},mes:{},cip:{}};
+const _history={batch:[],mes:[],cip:[]};
+
+const MODULE_INFO = {
+  batch: {title:'Batch Analytics', subtitle:'PharmaBatches + Process Steps', engines:['local'],
+    filters: [
+      {key:'from_date',label:'From',type:'date'}, {key:'to_date',label:'To',type:'date'},
+      {key:'BatchStatus',label:'Status'}, {key:'QCStatus',label:'QC'},
+      {key:'ProductName',label:'Product'}, {key:'Manufacturer',label:'Manufacturer'},
+      {key:'DrugClass',label:'Drug Class'}, {key:'DosageForm',label:'Dosage Form'},
+      {key:'StepName',label:'Process Step'},
+    ]},
+  mes: {title:'MES Analytics', subtitle:'Production Orders + Equipment + Downtime', engines:['local'],
+    filters: [
+      {key:'from_date',label:'From',type:'date'}, {key:'to_date',label:'To',type:'date'},
+      {key:'Status',label:'Order Status'}, {key:'ProductionLine',label:'Line'},
+      {key:'Priority',label:'Priority'}, {key:'Area',label:'Area'},
+      {key:'EquipmentType',label:'Equip Type'}, {key:'ReasonCategory',label:'Downtime Reason'},
+      {key:'Category',label:'DT Category'}, {key:'Impact',label:'Impact'},
+    ]},
+  cip: {title:'CIP Analytics', subtitle:'Cleaning Cycles + Step Details', engines:['local','chatgpt','groq'],
+    filters: [
+      {key:'from_date',label:'From',type:'date'}, {key:'to_date',label:'To',type:'date'},
+      {key:'Result',label:'Result'}, {key:'RecipeName',label:'Recipe'},
+      {key:'EquipmentType',label:'Equip Type'}, {key:'EquipmentName',label:'Equipment'},
+      {key:'OperatorID',label:'Operator'}, {key:'StepName',label:'CIP Step'},
+    ]},
+};
+
+// ── BOOT ──
+window.addEventListener('DOMContentLoaded', () => {
+  const token=sessionStorage.getItem(TOKEN_KEY);
+  if (token && Date.now()<+sessionStorage.getItem(EXPIRY_KEY)) showApp();
+  else sessionStorage.clear();
+  document.getElementById('username').focus();
+});
+window.addEventListener('resize', () => { for (const id in _chartInstances) try{_chartInstances[id].resize();}catch(e){} });
+
+// ── AUTH ──
+async function doLogin() {
+  const btn=document.getElementById('login-btn'), err=document.getElementById('login-error');
+  const u=document.getElementById('username').value.trim(), p=document.getElementById('password').value;
+  err.textContent='';
+  if (!u||!p){err.textContent='Username and password required.';return;}
+  btn.disabled=true; btn.textContent='Signing in\u2026';
+  try {
+    const fd=new FormData(); fd.append('username',u); fd.append('password',p);
+    const r=await fetch(`${API}/api/token`,{method:'POST',body:fd}); const d=await r.json();
+    if (!r.ok||d.error){err.textContent=d.error_description||d.error||'Login failed.';return;}
+    sessionStorage.setItem(TOKEN_KEY,d.access_token);
+    sessionStorage.setItem(EXPIRY_KEY,Date.now()+(d.expires_in-30)*1000);
+    sessionStorage.setItem(USER_KEY,u);
+    scheduleRefresh(d.expires_in-60); showApp();
+  } catch(e){err.textContent='Cannot reach server.';}
+  finally{btn.disabled=false; btn.textContent='Sign In';}
+}
+function doLogout() {
+  if(_refreshTimer)clearTimeout(_refreshTimer); if(_healthTimer){clearInterval(_healthTimer);_healthTimer=null;}
+  for(const m of['batch','mes','cip'])_history[m]=[];
+  _dashLoaded={}; _filterOptions={}; _activeFilters={batch:{},mes:{},cip:{}};
+  sessionStorage.clear();
+  for(const id in _chartInstances)try{_chartInstances[id].dispose();}catch(e){}
+  _chartInstances={};
+  document.getElementById('app').classList.remove('visible');
+  document.getElementById('login-screen').style.display='flex';
+  for(const m of['batch','mes','cip']){
+    document.getElementById(`dash-${m}`).innerHTML='<div class="dash-loading"><div class="spinner-lg"></div>Loading dashboard...</div>';
+    document.getElementById(`chatarea-${m}`).innerHTML='';
+    document.getElementById(`filterbar-${m}`).innerHTML='';
+  }
+  document.getElementById('username').value=''; document.getElementById('password').value='';
+  document.getElementById('login-error').textContent='';
+}
+function scheduleRefresh(s){if(_refreshTimer)clearTimeout(_refreshTimer);_refreshTimer=setTimeout(()=>{sessionStorage.removeItem(TOKEN_KEY);doLogout();},s*1000);}
+function showApp() {
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('app').classList.add('visible');
+  const u=sessionStorage.getItem(USER_KEY)||'analyst';
+  document.getElementById('user-name').textContent=u;
+  document.getElementById('user-avatar').textContent=u.charAt(0).toUpperCase();
+  checkHealth(); if(_healthTimer)clearInterval(_healthTimer); _healthTimer=setInterval(checkHealth,30000);
+  switchModule('batch');
+}
+
+// ── MODULE ──
+function switchModule(mod) {
+  _module=mod;
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active',n.dataset.module===mod));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById(`panel-${mod}`).classList.add('active');
+  const info=MODULE_INFO[mod];
+  document.getElementById('topbar-title').textContent=info.title;
+  document.getElementById('topbar-subtitle').textContent=info.subtitle;
+  updateEngineButtons(mod);
+  if (!_filterOptions[mod]) loadFilters(mod);
+  else if (!_dashLoaded[mod]) loadDashboard(mod);
+  switchTab(_tab);
+}
+
+function updateEngineButtons(mod) {
+  const allowed=MODULE_INFO[mod].engines;
+  document.querySelectorAll('.engine-btn').forEach(btn=>{
+    const eng=btn.dataset.engine, ok=allowed.includes(eng);
+    btn.classList.toggle('disabled',!ok);
+    if(!ok&&btn.classList.contains('active'))setEngine('local');
+  });
+  const scope=document.getElementById('engine-scope');
+  scope.textContent=(mod==='cip'&&_engine!=='local')?'CIP data only':(mod!=='cip'&&_engine!=='local')?'LocalAI only':'';
+}
+
+function switchTab(tab) {
+  _tab=tab;
+  document.querySelectorAll('.tab-btn').forEach(t=>t.classList.toggle('active',t.dataset.tab===tab));
+  const mod=_module;
+  document.getElementById(`dash-${mod}`).style.display=tab==='dashboard'?'':'none';
+  document.getElementById(`filterbar-${mod}`).style.display=tab==='dashboard'?'':'none';
+  document.getElementById(`chat-${mod}`).style.display=tab==='chat'?'flex':'none';
+  if(tab==='chat')document.getElementById(`input-${mod}`).focus();
+}
+
+function setEngine(eng) {
+  if(!MODULE_INFO[_module].engines.includes(eng))return;
+  _engine=eng;
+  document.querySelectorAll('.engine-btn').forEach(b=>b.classList.toggle('active',b.dataset.engine===eng));
+  updateEngineButtons(_module);
+}
+
+// ── HEALTH ──
+async function checkHealth() {
+  try{const r=await fetch(`${API}/health`);const h=await r.json();
+    setDot('dot-db',h.db);setDot('dot-auth',h.keycloak);setDot('edot-local',h.ollama);setDot('edot-chatgpt',h.chatgpt);setDot('edot-groq',h.groq);
+  }catch(e){setDot('dot-db',false);setDot('dot-auth',false);setDot('edot-local',false);setDot('edot-chatgpt',false);setDot('edot-groq',false);}
+}
+function setDot(id,ok){const el=document.getElementById(id);if(!el)return;el.classList.toggle('ok',!!ok);el.classList.toggle('err',!ok);}
+
+// ── FILTERS ──
+async function loadFilters(mod) {
+  const token=sessionStorage.getItem(TOKEN_KEY); if(!token)return;
+  try {
+    const r=await fetch(`${API}/api/filters/${mod}`,{headers:{'Authorization':`Bearer ${token}`}});
+    if(r.status===401){doLogout();return;}
+    _filterOptions[mod]=await r.json();
+    buildFilterBar(mod);
+    loadDashboard(mod);
+  } catch(e){ loadDashboard(mod); }
+}
+
+function buildFilterBar(mod) {
+  const bar=document.getElementById(`filterbar-${mod}`);
+  const info=MODULE_INFO[mod];
+  const opts=_filterOptions[mod]||{};
+  let html='';
+
+  for (const f of info.filters) {
+    if (f.type==='date') {
+      html+=`<div class="filter-group"><span class="filter-label">${f.label}</span>
+        <input type="date" class="filter-input" id="f-${mod}-${f.key}" onchange="onFilterChange('${mod}')"></div>`;
+    } else {
+      const values=opts[f.key]||[];
+      html+=`<div class="filter-group"><span class="filter-label">${f.label}</span>
+        <select class="filter-select" id="f-${mod}-${f.key}" onchange="onFilterChange('${mod}')">
+          <option value="">All</option>${values.map(v=>`<option value="${escHtml(v)}">${escHtml(v.length>25?v.slice(0,23)+'...':v)}</option>`).join('')}
+        </select></div>`;
+    }
+  }
+
+  html+=`<button class="filter-btn" onclick="applyFilters('${mod}')">Apply</button>`;
+  html+=`<button class="filter-btn reset" onclick="resetFilters('${mod}')">Reset</button>`;
+  html+=`<span class="filter-count" id="fcount-${mod}"></span>`;
+  bar.innerHTML=html;
+}
+
+function onFilterChange(mod) {
+  // Update active filter count display
+  const info=MODULE_INFO[mod];
+  let count=0;
+  for (const f of info.filters) {
+    const el=document.getElementById(`f-${mod}-${f.key}`);
+    if(el&&el.value) count++;
+  }
+  const fc=document.getElementById(`fcount-${mod}`);
+  if(fc) fc.textContent=count>0?`${count} filter${count>1?'s':''} active`:'';
+}
+
+function applyFilters(mod) {
+  const info=MODULE_INFO[mod];
+  const filters={};
+  for (const f of info.filters) {
+    const el=document.getElementById(`f-${mod}-${f.key}`);
+    if(el&&el.value) filters[f.key]=el.value;
+  }
+  _activeFilters[mod]=filters;
+  _dashLoaded[mod]=false;
+  loadDashboard(mod);
+}
+
+function resetFilters(mod) {
+  const info=MODULE_INFO[mod];
+  for (const f of info.filters) {
+    const el=document.getElementById(`f-${mod}-${f.key}`);
+    if(el) el.value='';
+  }
+  _activeFilters[mod]={};
+  onFilterChange(mod);
+  _dashLoaded[mod]=false;
+  loadDashboard(mod);
+}
+
+// Cross-filter: click chart element to apply filter
+function crossFilter(mod, key, value) {
+  const el=document.getElementById(`f-${mod}-${key}`);
+  if(el) { el.value=value; onFilterChange(mod); applyFilters(mod); }
+}
+
+// ── DASHBOARD ──
+async function loadDashboard(mod) {
+  const token=sessionStorage.getItem(TOKEN_KEY); if(!token)return;
+  const container=document.getElementById(`dash-${mod}`);
+  container.innerHTML='<div class="dash-loading"><div class="spinner-lg"></div>Loading dashboard...</div>';
+
+  const params=new URLSearchParams(_activeFilters[mod]||{});
+  try {
+    const r=await fetch(`${API}/api/dashboard/${mod}?${params}`,{headers:{'Authorization':`Bearer ${token}`}});
+    if(r.status===401){doLogout();return;}
+    const data=await r.json();
+    renderDashboard(container,data,mod);
+    _dashLoaded[mod]=true;
+    if(data.kpis&&data.kpis.length>0){const b=document.getElementById(`badge-${mod}`);if(b)b.textContent=data.kpis[0].value;}
+  } catch(e){ container.innerHTML=`<div class="dash-loading" style="color:var(--red)">Failed: ${escHtml(e.message)}</div>`; }
+}
+
+function renderDashboard(container, data, mod) {
+  let html='';
+  if (data.kpis&&data.kpis.length) {
+    html+='<div class="kpi-grid">';
+    for (const k of data.kpis) {
+      const tc=k.trend==='up'?'up':k.trend==='down'?'down':'';
+      const ti=k.trend==='up'?'&#9650;':k.trend==='down'?'&#9660;':'';
+      html+=`<div class="kpi-card"><div class="kpi-label">${escHtml(k.label)}</div>
+        <div class="kpi-value">${escHtml(String(k.value))}</div>
+        ${k.trend?`<div class="kpi-trend ${tc}">${ti} ${escHtml(k.change||'')}</div>`:''}</div>`;
+    }
+    html+='</div>';
+  }
+  if (data.charts&&data.charts.length) {
+    html+='<div class="chart-grid">';
+    for (let i=0;i<data.charts.length;i++) {
+      const cid=`dashchart-${mod}-${i}`;
+      html+=`<div class="dash-chart" id="dcard-${cid}">
+        <div class="dash-chart-header">
+          <span class="dash-chart-title">${escHtml(data.charts[i].title)}</span>
+          <div class="dash-chart-tools">
+            <button onclick="toggleChartExpand('dcard-${cid}','${cid}')" title="Expand">&#x2922;</button>
+            <button onclick="exportChartCSV('${cid}',${i},'${mod}')" title="Export CSV">CSV</button>
+            <button onclick="exportChartPNG('${cid}')" title="Save Image">PNG</button>
+            <button onclick="toggleDashFullscreen('dcard-${cid}','${cid}')" title="Fullscreen">&#x26F6;</button>
+          </div>
+        </div>
+        <div class="dash-chart-body"><div class="dash-chart-container" id="${cid}"></div></div>
+      </div>`;
+    }
+    html+='</div>';
+  }
+  container.innerHTML=html;
+
+  // Store chart data for export
+  container._chartData=data.charts;
+
+  if(data.charts) setTimeout(()=>{
+    for(let i=0;i<data.charts.length;i++){
+      const cid=`dashchart-${mod}-${i}`;
+      const el=document.getElementById(cid); if(!el)continue;
+      if(_chartInstances[cid])try{_chartInstances[cid].dispose();}catch(e){}
+      const inst=echarts.init(el,null,{renderer:'svg'});
+      const opt=data.charts[i].option;
+      if(opt.tooltip&&opt.tooltip.formatter===null)delete opt.tooltip.formatter;
+      // Heatmap tooltip
+      if(data.charts[i].chart_type==='heatmap'&&opt.series){
+        opt.series.forEach(s=>{if(s.type==='heatmap')delete s.tooltip;});
+        const xD=opt.xAxis?.data||[], yD=opt.yAxis?.data||[];
+        opt.tooltip={...opt.tooltip, formatter:function(p){
+          if(!p.data)return'';const[xi,yi,v]=p.data;
+          return`<strong>${xD[xi]||xi}</strong> / <strong>${yD[yi]||yi}</strong><br/>Value: <strong>${v}</strong>`;
+        }};
+      }
+      inst.setOption(opt);
+      _chartInstances[cid]=inst;
+
+      // Cross-filtering on click
+      inst.on('click', function(params) {
+        if(params.name && params.seriesType==='pie') {
+          // Find which filter key this chart maps to
+          const title=data.charts[i].title.toLowerCase();
+          let filterKey=null;
+          if(mod==='batch'){
+            if(title.includes('status'))filterKey='BatchStatus';
+          } else if(mod==='mes'){
+            if(title.includes('status'))filterKey='Status';
+            else if(title.includes('state'))filterKey='State';
+          } else if(mod==='cip'){
+            if(title.includes('result'))filterKey='Result';
+          }
+          if(filterKey) crossFilter(mod, filterKey, params.name);
+        }
+      });
+
+      new ResizeObserver(()=>inst.resize()).observe(el);
+    }
+  },60);
+}
+
+// ── CHART TOOLS ──
+function toggleChartExpand(cardId, chartId) {
+  const card=document.getElementById(cardId);
+  if(card){card.classList.toggle('expanded');if(_chartInstances[chartId])setTimeout(()=>_chartInstances[chartId].resize(),50);}
+}
+
+function toggleDashFullscreen(cardId, chartId) {
+  const card=document.getElementById(cardId); if(!card)return;
+  if(card.classList.contains('chart-fullscreen-overlay')){
+    card.classList.remove('chart-fullscreen-overlay');
+    card.style.position=''; card.style.zIndex='';
+    document.body.style.overflow='';
+  } else {
+    card.classList.add('chart-fullscreen-overlay');
+    document.body.style.overflow='hidden';
+  }
+  if(_chartInstances[chartId])setTimeout(()=>_chartInstances[chartId].resize(),50);
+}
+
+function exportChartPNG(chartId) {
+  const inst=_chartInstances[chartId]; if(!inst)return;
+  const url=inst.getDataURL({type:'png',pixelRatio:2,backgroundColor:'#0d1117'});
+  const a=document.createElement('a'); a.href=url; a.download=`chart-${chartId}.png`; a.click();
+}
+
+function exportChartCSV(chartId, chartIndex, mod) {
+  const container=document.getElementById(`dash-${mod}`);
+  const charts=container._chartData;
+  if(!charts||!charts[chartIndex])return;
+  const opt=charts[chartIndex].option;
+  let csv='';
+  // Try to extract data from series
+  if(opt.xAxis&&opt.xAxis.data&&opt.series){
+    const headers=['Category',...opt.series.map(s=>s.name||'Value')];
+    csv=headers.join(',')+'\n';
+    opt.xAxis.data.forEach((cat,i)=>{
+      const vals=opt.series.map(s=>(s.data&&s.data[i]!=null)?s.data[i]:'');
+      csv+=`"${cat}",${vals.join(',')}\n`;
+    });
+  } else if(opt.yAxis&&opt.yAxis.data&&opt.series){
+    const headers=['Category',...opt.series.map(s=>s.name||'Value')];
+    csv=headers.join(',')+'\n';
+    opt.yAxis.data.forEach((cat,i)=>{
+      const vals=opt.series.map(s=>(s.data&&s.data[i]!=null)?s.data[i]:'');
+      csv+=`"${cat}",${vals.join(',')}\n`;
+    });
+  } else if(opt.series&&opt.series[0]&&opt.series[0].data&&opt.series[0].type==='pie'){
+    csv='Name,Value\n';
+    opt.series[0].data.forEach(d=>{ csv+=`"${d.name}",${d.value}\n`; });
+  }
+  if(!csv){alert('No exportable data');return;}
+  const blob=new Blob([csv],{type:'text/csv'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`${charts[chartIndex].title}.csv`; a.click();
+}
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){const fs=document.querySelector('.chart-fullscreen-overlay');
+    if(fs){const cid=fs.querySelector('.dash-chart-container')?.id;if(cid)toggleDashFullscreen(fs.id,cid);}
+  }
+});
+
+// ── CHAT ──
+function fillQ(mod,text){if(_module!==mod)switchModule(mod);switchTab('chat');const inp=document.getElementById(`input-${mod}`);inp.value=text;autoResize(inp);inp.focus();}
+function handleKey(e,mod){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage(mod);}}
+function autoResize(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,120)+'px';}
+
+async function sendMessage(mod) {
+  const inp=document.getElementById(`input-${mod}`),btn=document.getElementById(`sendbtn-${mod}`),msg=inp.value.trim();
+  if(!msg)return;
+  const token=sessionStorage.getItem(TOKEN_KEY); if(!token){doLogout();return;}
+  inp.value='';autoResize(inp);btn.disabled=true;btn.classList.add('loading');
+  _history[mod].push({role:'user',content:msg});appendMsg(mod,'user',msg);const typ=appendTyping(mod);
+  try {
+    const hs=_history[mod].slice(-10);
+    const r=await fetch(`${API}/chat`,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},
+      body:JSON.stringify({message:msg,history:hs.slice(0,-1),engine:_engine,module:mod})});
+    typ.remove();
+    if(r.status===401){doLogout();return;}
+    const d=await r.json();
+    if(r.status===403){appendError(mod,'Access denied.');return;}
+    if(!r.ok||d.error){appendError(mod,d.error||'Error occurred.');return;}
+    let ac=d.explanation||'';if(d.sql)ac=`[Query: ${d.sql}] ${ac}`;
+    _history[mod].push({role:'assistant',content:ac});
+    const el=_engine==='local'?'LocalAI':_engine==='chatgpt'?'ChatGPT':'Groq';
+    appendAssistant(mod,d.explanation,d.sql,d.results,d.chart,el);
+  }catch(e){typ.remove();appendError(mod,'Network error.');}
+  finally{btn.disabled=false;btn.classList.remove('loading');inp.focus();}
+}
+
+let _msgCounter=0;
+function appendMsg(mod,role,text){
+  const area=document.getElementById(`chatarea-${mod}`);
+  const w=area.querySelector('.welcome-msg');if(w)w.remove();
+  const div=document.createElement('div');div.className=`msg ${role}`;
+  const now=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  div.innerHTML=`<div class="msg-bubble">${escHtml(text)}</div><div class="msg-meta">${now}</div>`;
+  area.appendChild(div);area.scrollTop=area.scrollHeight;
+}
+function appendAssistant(mod,explanation,sql,rows,chart,engineLabel){
+  const area=document.getElementById(`chatarea-${mod}`);const div=document.createElement('div');div.className='msg assistant';
+  const id=++_msgCounter;const now=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  let inner=`<div class="explanation">${escHtml(explanation||'')}</div>`;
+  if(chart&&chart.chart_type!=='table'&&chart.option){
+    inner+=`<div class="chart-wrap" id="chartwrap-${id}"><div class="chart-toolbar">
+      <button onclick="resizeChartWrap('chartwrap-${id}','chart-${id}',600)">M</button>
+      <button onclick="resizeChartWrap('chartwrap-${id}','chart-${id}',800)">L</button>
+      <button onclick="toggleChatFullscreen('chartwrap-${id}','chart-${id}')">&#x26F6;</button>
+    </div><div class="chart-container" id="chart-${id}"></div></div>`;
+  }
+  if(sql)inner+=`<details><summary>Generated SQL</summary><div class="sql-block">${escHtml(sql)}</div></details>`;
+  if(rows&&rows.length>0){
+    const d=rows.slice(0,50),cols=Object.keys(rows[0]);
+    const ths=cols.map(c=>`<th>${escHtml(c)}</th>`).join('');
+    const trs=d.map(r=>`<tr>${cols.map(c=>`<td title="${escHtml(String(r[c]??''))}">${escHtml(String(r[c]??''))}</td>`).join('')}</tr>`).join('');
+    const note=rows.length>50?`<div class="row-count-note">Showing 50 of ${rows.length} rows</div>`:'';
+    inner+=`<details open><summary>Data (${rows.length} row${rows.length!==1?'s':''})</summary><div class="table-wrap"><table><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table></div>${note}</details>`;
+  }
+  const tag=engineLabel?` \u00b7 ${engineLabel}`:'';
+  div.innerHTML=`<div class="msg-bubble">${inner}</div><div class="msg-meta">${now}${tag}</div>`;
+  area.appendChild(div);area.scrollTop=area.scrollHeight;
+  if(chart&&chart.chart_type!=='table'&&chart.option)setTimeout(()=>renderChart(`chart-${id}`,chart),50);
+}
+function appendError(mod,msg){const area=document.getElementById(`chatarea-${mod}`);const div=document.createElement('div');div.className='msg assistant';div.innerHTML=`<div class="error-bubble">${escHtml(msg)}</div>`;area.appendChild(div);area.scrollTop=area.scrollHeight;}
+function appendTyping(mod){const area=document.getElementById(`chatarea-${mod}`);const div=document.createElement('div');div.className='msg assistant';div.innerHTML='<div class="typing-indicator"><span></span><span></span><span></span></div>';area.appendChild(div);area.scrollTop=area.scrollHeight;return div;}
+
+function renderChart(containerId,chart){
+  const c=document.getElementById(containerId);if(!c)return;
+  if(_chartInstances[containerId])try{_chartInstances[containerId].dispose();}catch(e){}
+  const inst=echarts.init(c,null,{renderer:'svg'});const opt=chart.option;
+  if(chart.chart_type==='heatmap'&&opt.series){
+    opt.series.forEach(s=>{if(s.type==='heatmap')delete s.tooltip;});
+    const xL=opt.xAxis?.data||[],yL=opt.yAxis?.data||[];
+    opt.tooltip={...opt.tooltip,formatter:function(p){if(!p.data)return'';const[xi,yi,v]=p.data;return`<strong>${xL[xi]||xi}</strong>/<strong>${yL[yi]||yi}</strong><br/>Value:<strong>${v}</strong>`;}};
+  }
+  if(opt.tooltip&&opt.tooltip.formatter===null)delete opt.tooltip.formatter;
+  inst.setOption(opt);_chartInstances[containerId]=inst;
+  const wrap=c.closest('.chart-wrap');const ro=new ResizeObserver(()=>inst.resize());ro.observe(c);if(wrap)ro.observe(wrap);
+}
+function resizeChartWrap(wrapId,chartId,h){const c=document.getElementById(chartId);if(c)c.style.height=h+'px';if(_chartInstances[chartId])_chartInstances[chartId].resize();}
+function toggleChatFullscreen(wrapId,chartId){
+  const w=document.getElementById(wrapId);if(!w)return;
+  if(w.classList.contains('chart-fullscreen-overlay')){w.classList.remove('chart-fullscreen-overlay');const c=document.getElementById(chartId);if(c)c.style.height='480px';document.body.style.overflow='';}
+  else{w.classList.add('chart-fullscreen-overlay');document.body.style.overflow='hidden';}
+  if(_chartInstances[chartId])setTimeout(()=>_chartInstances[chartId].resize(),50);
+}
+
+function escHtml(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;');}
+
+// ── RESEARCH MODULE ─────────────────────────────────────────────────
+let _benchData=null, _surveyDef=null, _surveyResults=null;
+const _benchCharts={};
+
+function switchResearchTab(tab) {
+  document.querySelectorAll('.research-tab').forEach(t=>t.classList.toggle('active',t.dataset.rtab===tab));
+  document.querySelectorAll('.research-section').forEach(s=>s.classList.remove('active'));
+  document.getElementById(`rsec-${tab}`).classList.add('active');
+  if(tab==='benchmark' && !_benchData) loadBenchmarkResults();
+  if(tab==='survey') { if(!_surveyDef) loadSurveyDef(); loadSurveyResults(); }
+}
+
+// Patch switchModule to handle research
+const _origSwitchModule = switchModule;
+function switchModule(mod) {
+  if (mod === 'research') {
+    _module = mod;
+    document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active',n.dataset.module===mod));
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    document.getElementById('panel-research').classList.add('active');
+    document.getElementById('topbar-title').textContent='LLM Benchmark';
+    document.getElementById('topbar-subtitle').textContent='Model evaluation · Industry survey · Research export';
+    document.getElementById('engine-selector').style.display='none';
+    document.getElementById('engine-scope').textContent='';
+    document.querySelector('.tab-bar').style.display='none';
+    switchResearchTab('benchmark');
+    loadBenchmarkModels();
+  } else {
+    document.getElementById('engine-selector').style.display='';
+    document.querySelector('.tab-bar').style.display='';
+    _origSwitchModule(mod);
+  }
+}
+
+// ── BENCHMARK ──
+async function loadBenchmarkModels() {
+  const token=sessionStorage.getItem(TOKEN_KEY); if(!token)return;
+  try {
+    const r=await fetch(`${API}/api/research/benchmark/models`,{headers:{'Authorization':`Bearer ${token}`}});
+    const d=await r.json();
+    renderModelCards(d.models||[]);
+  } catch(e) { console.error('Models load error',e); }
+}
+
+function renderModelCards(models) {
+  const container=document.getElementById('bench-model-cards');
+  if(!_benchData || !_benchData.models) {
+    container.innerHTML=models.map(m=>`
+      <div class="model-card${m.is_primary?' primary':''}">
+        <div class="model-card-name">${escHtml(m.label)}
+          <span class="model-badge${m.installed?'':' na'}">${m.installed?(m.is_primary?'PRIMARY':'INSTALLED'):'NOT INSTALLED'}</span>
+        </div>
+        <div style="font-size:11px;color:var(--muted);margin-top:8px;">${escHtml(m.model_id)}</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:4px;">${m.installed?'Ready to benchmark':'Run <code>ollama pull '+escHtml(m.model_id)+'</code> to install'}</div>
+      </div>`).join('');
+    return;
+  }
+  container.innerHTML=models.map(m=>{
+    const summary=_benchData.models[m.model_id]?.summary;
+    if(!summary) return `<div class="model-card${m.is_primary?' primary':''}">
+      <div class="model-card-name">${escHtml(m.label)}<span class="model-badge na">NOT RUN</span></div></div>`;
+    const rColor=summary.avg_rouge_l>=0.45?'good':summary.avg_rouge_l>=0.3?'warn':'bad';
+    const hColor=summary.hallucination_rate_pct<=20?'good':summary.hallucination_rate_pct<=40?'warn':'bad';
+    return `<div class="model-card${m.is_primary?' primary':''}">
+      <div class="model-card-name">${escHtml(m.label)}<span class="model-badge">${m.is_primary?'PRIMARY':'INSTALLED'}</span></div>
+      <div class="model-metrics">
+        <div class="metric-item"><div class="metric-label">ROUGE-L</div><div class="metric-value ${rColor}">${summary.avg_rouge_l.toFixed(3)}</div></div>
+        <div class="metric-item"><div class="metric-label">Factual Cons.</div><div class="metric-value">${summary.avg_factual_consistency.toFixed(3)}</div></div>
+        <div class="metric-item"><div class="metric-label">SQL Compliance</div><div class="metric-value">${summary.json_compliance_pct}%</div></div>
+        <div class="metric-item"><div class="metric-label">Hallucination</div><div class="metric-value ${hColor}">${summary.hallucination_rate_pct}%</div></div>
+        <div class="metric-item"><div class="metric-label">Avg TPS</div><div class="metric-value">${summary.avg_tps}</div></div>
+        <div class="metric-item"><div class="metric-label">Avg TTFT</div><div class="metric-value">${summary.avg_ttft_ms}ms</div></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function loadBenchmarkResults() {
+  const token=sessionStorage.getItem(TOKEN_KEY); if(!token)return;
+  try {
+    const r=await fetch(`${API}/api/research/benchmark/results`,{headers:{'Authorization':`Bearer ${token}`}});
+    const d=await r.json();
+    if(d.latest) { _benchData=d.latest; renderBenchmarkResults(); }
+  } catch(e) { console.error('Benchmark results load error',e); }
+}
+
+function renderBenchmarkResults() {
+  if(!_benchData||!_benchData.models) return;
+  const models=Object.entries(_benchData.models);
+  if(!models.length) return;
+
+  // Summary table
+  const tbody=document.getElementById('bench-table-body');
+  tbody.innerHTML=models.map(([id,m])=>{
+    const s=m.summary;
+    const rColor=s.avg_rouge_l>=0.45?'var(--green)':s.avg_rouge_l>=0.3?'var(--yellow)':'var(--red)';
+    const hColor=s.hallucination_rate_pct<=20?'var(--green)':s.hallucination_rate_pct<=40?'var(--yellow)':'var(--red)';
+    return `<tr>
+      <td><strong>${escHtml(m.label)}</strong></td>
+      <td style="color:${rColor};font-weight:700">${s.avg_rouge_l.toFixed(4)}</td>
+      <td>${s.avg_factual_consistency.toFixed(4)}</td>
+      <td>${s.json_compliance_pct}%</td>
+      <td style="color:${hColor}">${s.hallucination_rate_pct}%</td>
+      <td>${s.avg_tps}</td>
+      <td>${s.avg_ttft_ms}ms</td>
+    </tr>`;
+  }).join('');
+  document.getElementById('bench-summary-table').style.display='block';
+
+  // Charts
+  document.getElementById('bench-charts').style.display='grid';
+  setTimeout(()=>{
+    renderBenchQualityChart(models);
+    renderBenchSpeedChart(models);
+    renderBenchComplianceChart(models);
+    renderBenchDifficultyChart(models);
+  }, 80);
+
+  // Per-question table
+  const firstModel=models[0];
+  if(firstModel&&firstModel[1].questions) {
+    const pqBody=document.getElementById('bench-pq-body');
+    pqBody.innerHTML=firstModel[1].questions.map(q=>{
+      const v=q.sql_valid?'<span style="color:var(--green)">✓</span>':'<span style="color:var(--red)">✗</span>';
+      const h=q.hallucinated?'<span style="color:var(--red)">✓</span>':'<span style="color:var(--muted)">—</span>';
+      return `<tr><td>${q.id}</td><td>${q.module}</td><td>${q.difficulty}</td>
+        <td style="max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${escHtml(q.question)}">${escHtml(q.question)}</td>
+        <td>${v}</td><td>${q.rouge_l.toFixed(3)}</td><td>${q.factual_consistency.toFixed(3)}</td><td>${h}</td></tr>`;
+    }).join('');
+    document.getElementById('bench-per-question').style.display='block';
+  }
+
+  // Reload model cards with data
+  loadBenchmarkModels();
+}
+
+function renderBenchQualityChart(models) {
+  const el=document.getElementById('bench-chart-quality'); if(!el)return;
+  if(_benchCharts['quality'])_benchCharts['quality'].dispose();
+  const inst=echarts.init(el);
+  const labels=models.map(([,m])=>m.label);
+  inst.setOption({
+    tooltip:{trigger:'axis'},
+    legend:{top:0,textStyle:{color:'#8b949e'},data:['ROUGE-L','Factual Consistency']},
+    xAxis:{type:'category',data:labels,axisLabel:{color:'#8b949e',rotate:labels.length>2?20:0}},
+    yAxis:{type:'value',min:0,max:1,axisLabel:{color:'#8b949e'}},
+    series:[
+      {name:'ROUGE-L',type:'bar',data:models.map(([,m])=>+m.summary.avg_rouge_l.toFixed(4)),itemStyle:{color:'#2f81f7'}},
+      {name:'Factual Consistency',type:'bar',data:models.map(([,m])=>+m.summary.avg_factual_consistency.toFixed(4)),itemStyle:{color:'#3fb950'}},
+    ],
+    backgroundColor:'transparent',
+    grid:{top:45,bottom:40,left:40,right:20},
+  });
+  _benchCharts['quality']=inst;
+}
+
+function renderBenchSpeedChart(models) {
+  const el=document.getElementById('bench-chart-speed'); if(!el)return;
+  if(_benchCharts['speed'])_benchCharts['speed'].dispose();
+  const inst=echarts.init(el);
+  const labels=models.map(([,m])=>m.label);
+  inst.setOption({
+    tooltip:{trigger:'axis'},
+    legend:{top:0,textStyle:{color:'#8b949e'},data:['TPS','TTFT (ms)']},
+    xAxis:{type:'category',data:labels,axisLabel:{color:'#8b949e',rotate:labels.length>2?20:0}},
+    yAxis:[
+      {type:'value',name:'TPS',axisLabel:{color:'#8b949e'},nameTextStyle:{color:'#8b949e'}},
+      {type:'value',name:'ms',axisLabel:{color:'#8b949e'},nameTextStyle:{color:'#8b949e'}},
+    ],
+    series:[
+      {name:'TPS',type:'bar',data:models.map(([,m])=>m.summary.avg_tps),itemStyle:{color:'#a371f7'}},
+      {name:'TTFT (ms)',type:'line',yAxisIndex:1,data:models.map(([,m])=>m.summary.avg_ttft_ms),itemStyle:{color:'#f0883e'},lineStyle:{width:2},symbol:'circle',symbolSize:6},
+    ],
+    backgroundColor:'transparent',
+    grid:{top:45,bottom:40,left:50,right:60},
+  });
+  _benchCharts['speed']=inst;
+}
+
+function renderBenchComplianceChart(models) {
+  const el=document.getElementById('bench-chart-compliance'); if(!el)return;
+  if(_benchCharts['compliance'])_benchCharts['compliance'].dispose();
+  const inst=echarts.init(el);
+  const labels=models.map(([,m])=>m.label);
+  inst.setOption({
+    tooltip:{trigger:'axis'},
+    legend:{top:0,textStyle:{color:'#8b949e'},data:['SQL Compliance %','Hallucination %']},
+    xAxis:{type:'category',data:labels,axisLabel:{color:'#8b949e',rotate:labels.length>2?20:0}},
+    yAxis:{type:'value',min:0,max:100,axisLabel:{color:'#8b949e',formatter:'{value}%'}},
+    series:[
+      {name:'SQL Compliance %',type:'bar',data:models.map(([,m])=>m.summary.json_compliance_pct),itemStyle:{color:'#3fb950'}},
+      {name:'Hallucination %',type:'bar',data:models.map(([,m])=>m.summary.hallucination_rate_pct),itemStyle:{color:'#f85149'}},
+    ],
+    backgroundColor:'transparent',
+    grid:{top:45,bottom:40,left:50,right:20},
+  });
+  _benchCharts['compliance']=inst;
+}
+
+function renderBenchDifficultyChart(models) {
+  const el=document.getElementById('bench-chart-difficulty'); if(!el)return;
+  if(_benchCharts['difficulty'])_benchCharts['difficulty'].dispose();
+  const inst=echarts.init(el);
+  const diffs=['easy','medium','hard'];
+  const series=models.map(([,m])=>({
+    name:m.label,type:'bar',
+    data:diffs.map(d=>+(m.summary.by_difficulty?.[d]?.avg_rouge_l||0).toFixed(4)),
+  }));
+  inst.setOption({
+    tooltip:{trigger:'axis'},
+    legend:{top:0,textStyle:{color:'#8b949e'}},
+    xAxis:{type:'category',data:diffs,axisLabel:{color:'#8b949e'}},
+    yAxis:{type:'value',min:0,max:1,axisLabel:{color:'#8b949e'}},
+    series,
+    backgroundColor:'transparent',
+    grid:{top:45,bottom:40,left:40,right:20},
+  });
+  _benchCharts['difficulty']=inst;
+}
+
+async function runBenchmark() {
+  const token=sessionStorage.getItem(TOKEN_KEY); if(!token)return;
+  const btn=document.getElementById('btn-run-bench');
+  const prog=document.getElementById('bench-progress');
+  btn.disabled=true; btn.textContent='Running...';
+  prog.textContent='Benchmark running — this takes several minutes. Stay on this page.';
+  prog.classList.add('active');
+  try {
+    const r=await fetch(`${API}/api/research/benchmark/run`,{
+      method:'POST',
+      headers:{'Authorization':`Bearer ${token}`,'Content-Type':'application/json'},
+      body:JSON.stringify({}),
+    });
+    const d=await r.json();
+    if(d.results) { _benchData=d.results; renderBenchmarkResults(); prog.textContent='Benchmark complete! '+new Date().toLocaleTimeString(); }
+    else { prog.textContent='Error: '+(d.error||'Unknown error'); }
+  } catch(e) { prog.textContent='Error: '+e.message; }
+  finally { btn.disabled=false; btn.textContent='▶ Run Benchmark'; }
+}
+
+// ── SURVEY ──
+async function loadSurveyDef() {
+  try {
+    const r=await fetch(`${API}/api/research/survey/definition`);
+    _surveyDef=await r.json();
+    buildSurveyForm(_surveyDef);
+  } catch(e){ console.error('Survey def error',e); }
+}
+
+function buildSurveyForm(def) {
+  if(!def) return;
+  let html='';
+  for(const sec of def.sections) {
+    html+=`<div class="survey-section-title">${escHtml(sec.title)}</div>`;
+    for(const q of sec.questions) {
+      html+=`<div class="survey-q"><label>${escHtml(q.text)}${q.required?'<span class="req"> *</span>':''}</label>`;
+      if(q.type==='single_choice') {
+        html+=`<select class="survey-select" id="sq-${q.id}"><option value="">Select...</option>`;
+        for(const opt of q.options) html+=`<option value="${escHtml(opt)}">${escHtml(opt)}</option>`;
+        html+=`</select>`;
+      } else if(q.type==='multi_choice') {
+        html+=`<div class="checkbox-group">`;
+        for(const opt of q.options) html+=`<label class="checkbox-item"><input type="checkbox" class="sq-mc-${q.id}" value="${escHtml(opt)}"> ${escHtml(opt)}</label>`;
+        html+=`</div>`;
+      } else if(q.type==='scale') {
+        html+=`<div class="scale-row"><span style="font-size:11px;color:var(--muted)">${q.labels['1']}</span>
+          <input type="range" class="survey-range" id="sq-${q.id}" min="${q.min}" max="${q.max}" value="${Math.ceil((q.min+q.max)/2)}" oninput="document.getElementById('sv-${q.id}').textContent=this.value">
+          <span style="font-size:11px;color:var(--muted)">${q.labels[String(q.max)]}</span>
+          <span class="scale-val" id="sv-${q.id}">${Math.ceil((q.min+q.max)/2)}</span></div>`;
+      } else if(q.type==='text') {
+        html+=`<textarea class="survey-textarea" id="sq-${q.id}" maxlength="${q.max_length||500}" placeholder="Optional..."></textarea>`;
+      }
+      html+=`</div>`;
+    }
+  }
+  document.getElementById('survey-form-content').innerHTML=html;
+}
+
+async function submitSurvey() {
+  if(!_surveyDef){alert('Survey not loaded yet.');return;}
+  const answers={};
+  let missingRequired=[];
+  for(const sec of _surveyDef.sections) {
+    for(const q of sec.questions) {
+      if(q.type==='single_choice') {
+        const v=document.getElementById(`sq-${q.id}`)?.value;
+        if(q.required&&!v){missingRequired.push(q.text.slice(0,40));continue;}
+        if(v)answers[q.id]=v;
+      } else if(q.type==='multi_choice') {
+        const checked=[...document.querySelectorAll(`.sq-mc-${q.id}:checked`)].map(el=>el.value);
+        if(q.required&&!checked.length){missingRequired.push(q.text.slice(0,40));continue;}
+        if(checked.length)answers[q.id]=checked;
+      } else if(q.type==='scale') {
+        const v=document.getElementById(`sq-${q.id}`)?.value;
+        if(v)answers[q.id]=parseInt(v);
+      } else if(q.type==='text') {
+        const v=document.getElementById(`sq-${q.id}`)?.value?.trim();
+        if(v)answers[q.id]=v;
+      }
+    }
+  }
+  if(missingRequired.length){alert('Please complete required fields:\n• '+missingRequired.slice(0,5).join('\n• '));return;}
+  const btn=document.getElementById('btn-submit-survey');
+  btn.disabled=true; btn.textContent='Submitting...';
+  try {
+    const r=await fetch(`${API}/api/research/survey/submit`,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({answers}),
+    });
+    const d=await r.json();
+    if(d.response_id) {
+      document.getElementById('survey-success').classList.add('show');
+      btn.textContent='Submitted ✓';
+      loadSurveyResults();
+    } else { btn.disabled=false; btn.textContent='Submit Response'; alert('Error submitting.'); }
+  } catch(e) { btn.disabled=false; btn.textContent='Submit Response'; alert('Error: '+e.message); }
+}
+
+async function loadSurveyResults() {
+  const token=sessionStorage.getItem(TOKEN_KEY); if(!token)return;
+  try {
+    const r=await fetch(`${API}/api/research/survey/results`,{headers:{'Authorization':`Bearer ${token}`}});
+    _surveyResults=await r.json();
+    renderSurveyResults(_surveyResults);
+  } catch(e){ console.error('Survey results error',e); }
+}
+
+function renderSurveyResults(data) {
+  const countEl=document.getElementById('survey-resp-count');
+  const n=data.total_responses||0;
+  countEl.textContent=`${n} response${n!==1?'s':''} collected${data.latest_response?' · Last: '+new Date(data.latest_response).toLocaleDateString():''}`;
+  if(!n){document.getElementById('survey-results-content').innerHTML='<div class="no-data-msg">No responses yet. Submit yours!</div>';return;}
+  const aggs=data.aggregations||{};
+  const priority=['deployment_preference','top_barriers','local_benefit_priority','regulatory_concern','sovereign_ai_importance','skills_gap','ai_investment_priority'];
+  let html='';
+  for(const qid of priority) {
+    const agg=aggs[qid]; if(!agg)continue;
+    html+=`<div class="result-section"><div class="result-section-title">${escHtml(agg.question)}</div>`;
+    if(agg.type==='single_choice'||agg.type==='multi_choice') {
+      const sorted=Object.entries(agg.percentages).sort((a,b)=>b[1]-a[1]).slice(0,6);
+      for(const [label,pct] of sorted) {
+        html+=`<div class="result-bar-wrap">
+          <div class="result-bar-label"><span>${escHtml(label)}</span><span>${pct}%</span></div>
+          <div class="result-bar-track"><div class="result-bar-fill" style="width:${pct}%"></div></div>
+        </div>`;
+      }
+    } else if(agg.type==='scale') {
+      html+=`<div class="result-stat"><span class="stat-label">Mean score (1–5)</span><span class="stat-val">${agg.mean}</span></div>`;
+      const dist=agg.distribution||{};
+      for(const [k,v] of Object.entries(dist)) {
+        const pct=agg.response_count?Math.round(v*100/agg.response_count):0;
+        html+=`<div class="result-bar-wrap">
+          <div class="result-bar-label"><span>${k}</span><span>${v} (${pct}%)</span></div>
+          <div class="result-bar-track"><div class="result-bar-fill" style="width:${pct}%;background:var(--purple)"></div></div>
+        </div>`;
+      }
+    }
+    html+=`</div>`;
+  }
+  document.getElementById('survey-results-content').innerHTML=html||'<div class="no-data-msg">No aggregations yet.</div>';
+}
+
+// ── EXPORT ──
+async function exportData(type) {
+  const token=sessionStorage.getItem(TOKEN_KEY); if(!token)return;
+  try {
+    if(type==='benchmark-json') {
+      const r=await fetch(`${API}/api/research/benchmark/results`,{headers:{'Authorization':`Bearer ${token}`}});
+      const d=await r.json(); downloadJSON(d,'benchmark_results.json');
+    } else if(type==='benchmark-csv') {
+      const r=await fetch(`${API}/api/research/benchmark/results`,{headers:{'Authorization':`Bearer ${token}`}});
+      const d=await r.json();
+      if(!d.latest||!d.latest.models){alert('No benchmark data. Run a benchmark first.');return;}
+      let csv='Model,ROUGE-L,Factual Consistency,SQL Compliance %,Hallucination %,Avg TPS,Avg TTFT ms\n';
+      for(const [,m] of Object.entries(d.latest.models)) {
+        const s=m.summary;
+        csv+=`"${m.label}",${s.avg_rouge_l},${s.avg_factual_consistency},${s.json_compliance_pct},${s.hallucination_rate_pct},${s.avg_tps},${s.avg_ttft_ms}\n`;
+      }
+      downloadText(csv,'benchmark_summary.csv','text/csv');
+    } else if(type==='survey-json') {
+      const r=await fetch(`${API}/api/research/survey/export`,{headers:{'Authorization':`Bearer ${token}`}});
+      const d=await r.json(); downloadJSON(d,'survey_responses.json');
+    } else if(type==='survey-csv') {
+      const r=await fetch(`${API}/api/research/survey/export`,{headers:{'Authorization':`Bearer ${token}`}});
+      const d=await r.json();
+      const responses=d.responses||[];
+      if(!responses.length){alert('No survey responses yet.');return;}
+      const allKeys=new Set();
+      responses.forEach(resp=>Object.keys(resp.answers||{}).forEach(k=>allKeys.add(k)));
+      const keys=[...allKeys];
+      let csv='response_id,submitted_at,'+keys.map(k=>`"${k}"`).join(',')+'\n';
+      for(const resp of responses) {
+        const vals=keys.map(k=>{const v=resp.answers?.[k];return v==null?'':Array.isArray(v)?`"${v.join('; ')}"`: typeof v==='string'?`"${v.replace(/"/g,'""')}"`:v;});
+        csv+=`"${resp.response_id}","${resp.submitted_at}",${vals.join(',')}\n`;
+      }
+      downloadText(csv,'survey_responses.csv','text/csv');
+    } else if(type==='audit-json') {
+      const r=await fetch(`${API}/api/research/audit/stats`,{headers:{'Authorization':`Bearer ${token}`}});
+      const d=await r.json(); downloadJSON(d,'audit_stats.json');
+    } else if(type==='questions-json') {
+      const r=await fetch(`${API}/api/research/benchmark/questions`,{headers:{'Authorization':`Bearer ${token}`}});
+      const d=await r.json(); downloadJSON(d,'benchmark_questions.json');
+    }
+  } catch(e){ alert('Export error: '+e.message); }
+}
+
+function downloadJSON(data,filename){const b=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=filename;a.click();}
+function downloadText(text,filename,mime){const b=new Blob([text],{type:mime});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=filename;a.click();}
+
+window.addEventListener('resize',()=>{for(const id in _benchCharts)try{_benchCharts[id].resize();}catch(e){}});
+</script>
+</body>
+</html>

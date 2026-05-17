@@ -1,0 +1,482 @@
+[
+  {
+    "id": "B01",
+    "module": "batch",
+    "difficulty": "easy",
+    "category": "lookup",
+    "question": "How many total batches are in the database?",
+    "reference_sql": "SELECT TOP 500 COUNT(*) AS total_batches FROM dbo.PharmaBatches"
+  },
+  {
+    "id": "B02",
+    "module": "batch",
+    "difficulty": "easy",
+    "category": "aggregation",
+    "question": "What is the batch status distribution? Show count per status.",
+    "reference_sql": "SELECT TOP 500 BatchStatus, COUNT(*) AS batch_count FROM dbo.PharmaBatches GROUP BY BatchStatus ORDER BY batch_count DESC"
+  },
+  {
+    "id": "B03",
+    "module": "batch",
+    "difficulty": "easy",
+    "category": "lookup",
+    "question": "List all unique drug classes available.",
+    "reference_sql": "SELECT TOP 500 DISTINCT DrugClass FROM dbo.PharmaBatches ORDER BY DrugClass"
+  },
+  {
+    "id": "B04",
+    "module": "batch",
+    "difficulty": "medium",
+    "category": "aggregation",
+    "question": "What is the QC pass rate percentage across all batches?",
+    "reference_sql": "SELECT TOP 500 CAST(SUM(CASE WHEN QCStatus = 'Passed' THEN 1 ELSE 0 END) * 100.0 / COUNT(*) AS DECIMAL(5,2)) AS qc_pass_rate_pct FROM dbo.PharmaBatches"
+  },
+  {
+    "id": "B05",
+    "module": "batch",
+    "difficulty": "medium",
+    "category": "aggregation",
+    "question": "Show the top 5 manufacturers by number of batches produced.",
+    "reference_sql": "SELECT TOP 5 Manufacturer, COUNT(*) AS batch_count FROM dbo.PharmaBatches GROUP BY Manufacturer ORDER BY batch_count DESC"
+  },
+  {
+    "id": "B06",
+    "module": "batch",
+    "difficulty": "medium",
+    "category": "aggregation",
+    "question": "What is the average quantity produced per drug class?",
+    "reference_sql": "SELECT TOP 500 DrugClass, AVG(CAST(QuantityProduced AS FLOAT)) AS avg_quantity FROM dbo.PharmaBatches GROUP BY DrugClass ORDER BY avg_quantity DESC"
+  },
+  {
+    "id": "B07",
+    "module": "batch",
+    "difficulty": "medium",
+    "category": "aggregation",
+    "question": "How many batches have been recalled? Show by manufacturer.",
+    "reference_sql": "SELECT TOP 500 Manufacturer, COUNT(*) AS recalled_batches FROM dbo.PharmaBatches WHERE RecallFlag = 1 GROUP BY Manufacturer ORDER BY recalled_batches DESC"
+  },
+  {
+    "id": "B08",
+    "module": "batch",
+    "difficulty": "hard",
+    "category": "join",
+    "question": "What is the average yield percentage per process step name across all batches?",
+    "reference_sql": "SELECT TOP 500 s.StepName, AVG(CAST(s.YieldPercent AS FLOAT)) AS avg_yield_pct FROM dbo.BatchProcessSteps s GROUP BY s.StepName ORDER BY avg_yield_pct DESC"
+  },
+  {
+    "id": "B09",
+    "module": "batch",
+    "difficulty": "hard",
+    "category": "join",
+    "question": "Which batches have process step deviations? Show batch number, product name and deviation note.",
+    "reference_sql": "SELECT TOP 500 b.BatchNumber, b.ProductName, s.StepName, s.DeviationNote FROM dbo.PharmaBatches b INNER JOIN dbo.BatchProcessSteps s ON b.BatchID = s.BatchID WHERE s.Deviation = 1 ORDER BY b.BatchNumber"
+  },
+  {
+    "id": "B10",
+    "module": "batch",
+    "difficulty": "hard",
+    "category": "statistical",
+    "question": "Show monthly batch production trend for the last 12 months with count and average yield.",
+    "reference_sql": "SELECT TOP 500 FORMAT(b.ManufactureDate, 'yyyy-MM') AS month, COUNT(DISTINCT b.BatchID) AS batch_count, AVG(CAST(s.YieldPercent AS FLOAT)) AS avg_yield FROM dbo.PharmaBatches b INNER JOIN dbo.BatchProcessSteps s ON b.BatchID = s.BatchID WHERE b.ManufactureDate >= DATEADD(MONTH, -12, GETDATE()) GROUP BY FORMAT(b.ManufactureDate, 'yyyy-MM') ORDER BY month"
+  },
+  {
+    "id": "M01",
+    "module": "mes",
+    "difficulty": "easy",
+    "category": "lookup",
+    "question": "How many total production orders are there?",
+    "reference_sql": "SELECT TOP 500 COUNT(*) AS total_orders FROM dbo.MESProductionOrders"
+  },
+  {
+    "id": "M02",
+    "module": "mes",
+    "difficulty": "easy",
+    "category": "aggregation",
+    "question": "What is the distribution of production orders by status?",
+    "reference_sql": "SELECT TOP 500 Status, COUNT(*) AS order_count FROM dbo.MESProductionOrders GROUP BY Status ORDER BY order_count DESC"
+  },
+  {
+    "id": "M03",
+    "module": "mes",
+    "difficulty": "easy",
+    "category": "aggregation",
+    "question": "Show total downtime minutes by production line.",
+    "reference_sql": "SELECT TOP 500 ProductionLine, SUM(DurationMinutes) AS total_downtime_min FROM dbo.MESDowntimeEvents GROUP BY ProductionLine ORDER BY total_downtime_min DESC"
+  },
+  {
+    "id": "M04",
+    "module": "mes",
+    "difficulty": "medium",
+    "category": "aggregation",
+    "question": "What is the average OEE overall score per production line?",
+    "reference_sql": "SELECT TOP 500 ProductionLine, AVG(CAST(OEE_Overall AS FLOAT)) AS avg_oee FROM dbo.MESProductionOrders WHERE OEE_Overall IS NOT NULL GROUP BY ProductionLine ORDER BY avg_oee DESC"
+  },
+  {
+    "id": "M05",
+    "module": "mes",
+    "difficulty": "medium",
+    "category": "aggregation",
+    "question": "What are the top 5 downtime reasons by total duration?",
+    "reference_sql": "SELECT TOP 5 Reason, SUM(DurationMinutes) AS total_minutes FROM dbo.MESDowntimeEvents GROUP BY Reason ORDER BY total_minutes DESC"
+  },
+  {
+    "id": "M06",
+    "module": "mes",
+    "difficulty": "medium",
+    "category": "aggregation",
+    "question": "Show equipment utilization: percentage of time each equipment type is in Running state.",
+    "reference_sql": "SELECT TOP 500 EquipmentType, CAST(SUM(CASE WHEN State = 'Running' THEN DurationMinutes ELSE 0 END) * 100.0 / SUM(DurationMinutes) AS DECIMAL(5,2)) AS running_pct FROM dbo.MESEquipmentLogs GROUP BY EquipmentType ORDER BY running_pct DESC"
+  },
+  {
+    "id": "M07",
+    "module": "mes",
+    "difficulty": "medium",
+    "category": "aggregation",
+    "question": "How many unplanned vs planned downtime events are there, with average duration?",
+    "reference_sql": "SELECT TOP 500 Category, COUNT(*) AS event_count, AVG(CAST(DurationMinutes AS FLOAT)) AS avg_duration_min FROM dbo.MESDowntimeEvents GROUP BY Category ORDER BY event_count DESC"
+  },
+  {
+    "id": "M08",
+    "module": "mes",
+    "difficulty": "hard",
+    "category": "statistical",
+    "question": "Calculate the reject rate percentage per production line.",
+    "reference_sql": "SELECT TOP 500 ProductionLine, CAST(SUM(CAST(RejectQuantity AS FLOAT)) * 100.0 / NULLIF(SUM(CAST(ActualQuantity AS FLOAT)), 0) AS DECIMAL(5,2)) AS reject_rate_pct FROM dbo.MESProductionOrders WHERE ActualQuantity > 0 GROUP BY ProductionLine ORDER BY reject_rate_pct DESC"
+  },
+  {
+    "id": "M09",
+    "module": "mes",
+    "difficulty": "hard",
+    "category": "join",
+    "question": "Show downtime Pareto: top 10 root causes with cumulative percentage of total downtime.",
+    "reference_sql": "SELECT TOP 10 RootCause, SUM(DurationMinutes) AS total_min, CAST(SUM(DurationMinutes) * 100.0 / SUM(SUM(DurationMinutes)) OVER () AS DECIMAL(5,2)) AS pct_of_total FROM dbo.MESDowntimeEvents GROUP BY RootCause ORDER BY total_min DESC"
+  },
+  {
+    "id": "M10",
+    "module": "mes",
+    "difficulty": "hard",
+    "category": "statistical",
+    "question": "Show OEE trend by month for the last 6 months across all lines.",
+    "reference_sql": "SELECT TOP 500 FORMAT(ActualStartDate, 'yyyy-MM') AS month, ProductionLine, AVG(CAST(OEE_Overall AS FLOAT)) AS avg_oee FROM dbo.MESProductionOrders WHERE ActualStartDate >= DATEADD(MONTH, -6, GETDATE()) AND OEE_Overall IS NOT NULL GROUP BY FORMAT(ActualStartDate, 'yyyy-MM'), ProductionLine ORDER BY month, ProductionLine"
+  },
+  {
+    "id": "C01",
+    "module": "cip",
+    "difficulty": "easy",
+    "category": "lookup",
+    "question": "How many CIP cycles have been performed in total?",
+    "reference_sql": "SELECT TOP 500 COUNT(*) AS total_cycles FROM dbo.CIPCycles"
+  },
+  {
+    "id": "C02",
+    "module": "cip",
+    "difficulty": "easy",
+    "category": "aggregation",
+    "question": "What is the CIP pass rate? Show passed vs failed counts.",
+    "reference_sql": "SELECT TOP 500 Result, COUNT(*) AS cycle_count FROM dbo.CIPCycles GROUP BY Result ORDER BY cycle_count DESC"
+  },
+  {
+    "id": "C03",
+    "module": "cip",
+    "difficulty": "easy",
+    "category": "aggregation",
+    "question": "Show average CIP cycle duration by recipe name.",
+    "reference_sql": "SELECT TOP 500 RecipeName, AVG(CAST(TotalDurationMinutes AS FLOAT)) AS avg_duration_min FROM dbo.CIPCycles GROUP BY RecipeName ORDER BY avg_duration_min DESC"
+  },
+  {
+    "id": "C04",
+    "module": "cip",
+    "difficulty": "medium",
+    "category": "aggregation",
+    "question": "Which equipment has the most CIP cycles? Show top 10 by count.",
+    "reference_sql": "SELECT TOP 10 EquipmentName, COUNT(*) AS cycle_count FROM dbo.CIPCycles GROUP BY EquipmentName ORDER BY cycle_count DESC"
+  },
+  {
+    "id": "C05",
+    "module": "cip",
+    "difficulty": "medium",
+    "category": "aggregation",
+    "question": "Show average final conductivity and TOC by equipment type.",
+    "reference_sql": "SELECT TOP 500 EquipmentType, AVG(CAST(FinalConductivity AS FLOAT)) AS avg_conductivity, AVG(CAST(FinalTOC AS FLOAT)) AS avg_toc FROM dbo.CIPCycles GROUP BY EquipmentType ORDER BY avg_conductivity DESC"
+  },
+  {
+    "id": "C06",
+    "module": "cip",
+    "difficulty": "medium",
+    "category": "aggregation",
+    "question": "What percentage of CIP cycles exceeded their conductivity limit?",
+    "reference_sql": "SELECT TOP 500 CAST(SUM(CASE WHEN FinalConductivity > ConductivityLimit THEN 1 ELSE 0 END) * 100.0 / COUNT(*) AS DECIMAL(5,2)) AS pct_exceeded_limit FROM dbo.CIPCycles WHERE ConductivityLimit IS NOT NULL"
+  },
+  {
+    "id": "C07",
+    "module": "cip",
+    "difficulty": "medium",
+    "category": "aggregation",
+    "question": "Show failed CIP cycles by recipe name and equipment type.",
+    "reference_sql": "SELECT TOP 500 RecipeName, EquipmentType, COUNT(*) AS failed_count FROM dbo.CIPCycles WHERE Result = 'Fail' GROUP BY RecipeName, EquipmentType ORDER BY failed_count DESC"
+  },
+  {
+    "id": "C08",
+    "module": "cip",
+    "difficulty": "hard",
+    "category": "join",
+    "question": "Show average temperature deviation (actual vs setpoint) per CIP step name.",
+    "reference_sql": "SELECT TOP 500 StepName, AVG(ABS(CAST(ActualTemp AS FLOAT) - CAST(SetpointTemp AS FLOAT))) AS avg_temp_deviation FROM dbo.CIPStepDetails WHERE ActualTemp IS NOT NULL AND SetpointTemp IS NOT NULL GROUP BY StepName ORDER BY avg_temp_deviation DESC"
+  },
+  {
+    "id": "C09",
+    "module": "cip",
+    "difficulty": "hard",
+    "category": "join",
+    "question": "Which CIP cycles failed and what step caused the failure?",
+    "reference_sql": "SELECT TOP 500 c.CycleNumber, c.EquipmentName, c.RecipeName, s.StepName, s.StepSequence FROM dbo.CIPCycles c INNER JOIN dbo.CIPStepDetails s ON c.CycleID = s.CycleID WHERE c.Result = 'Fail' AND s.Status = 'Failed' ORDER BY c.CycleNumber"
+  },
+  {
+    "id": "C10",
+    "module": "cip",
+    "difficulty": "hard",
+    "category": "statistical",
+    "question": "Show monthly CIP cycle trend for the last 12 months with pass rate per month.",
+    "reference_sql": "SELECT TOP 500 FORMAT(StartTime, 'yyyy-MM') AS month, COUNT(*) AS total_cycles, CAST(SUM(CASE WHEN Result = 'Pass' THEN 1 ELSE 0 END) * 100.0 / COUNT(*) AS DECIMAL(5,2)) AS pass_rate_pct FROM dbo.CIPCycles WHERE StartTime >= DATEADD(MONTH, -12, GETDATE()) GROUP BY FORMAT(StartTime, 'yyyy-MM') ORDER BY month"
+  },
+  {
+    "id": "B11",
+    "module": "batch",
+    "difficulty": "easy",
+    "category": "aggregation",
+    "question": "How many batches are GMP certified versus not GMP certified?",
+    "reference_sql": "SELECT TOP 500 GMPCertified, COUNT(*) AS batch_count FROM dbo.PharmaBatches GROUP BY GMPCertified ORDER BY batch_count DESC"
+  },
+  {
+    "id": "B12",
+    "module": "batch",
+    "difficulty": "easy",
+    "category": "aggregation",
+    "question": "What is the distribution of batches by dosage form?",
+    "reference_sql": "SELECT TOP 500 DosageForm, COUNT(*) AS batch_count FROM dbo.PharmaBatches GROUP BY DosageForm ORDER BY batch_count DESC"
+  },
+  {
+    "id": "B13",
+    "module": "batch",
+    "difficulty": "easy",
+    "category": "lookup",
+    "question": "List all unique storage conditions used for batches.",
+    "reference_sql": "SELECT DISTINCT TOP 500 StorageCondition FROM dbo.PharmaBatches ORDER BY StorageCondition"
+  },
+  {
+    "id": "B14",
+    "module": "batch",
+    "difficulty": "medium",
+    "category": "filtering",
+    "question": "Which batches are currently on QC Hold? Show batch number, product name, and manufacture date.",
+    "reference_sql": "SELECT TOP 500 BatchNumber, ProductName, ManufactureDate FROM dbo.PharmaBatches WHERE BatchStatus = 'QC Hold' ORDER BY ManufactureDate DESC"
+  },
+  {
+    "id": "B15",
+    "module": "batch",
+    "difficulty": "medium",
+    "category": "aggregation",
+    "question": "What is the average quantity released versus quantity produced per drug class? Show the release efficiency ratio.",
+    "reference_sql": "SELECT TOP 500 DrugClass, AVG(CAST(QuantityProduced AS FLOAT)) AS avg_produced, AVG(CAST(QuantityReleased AS FLOAT)) AS avg_released, CAST(AVG(CAST(QuantityReleased AS FLOAT)) * 100.0 / NULLIF(AVG(CAST(QuantityProduced AS FLOAT)), 0) AS DECIMAL(5,2)) AS release_efficiency_pct FROM dbo.PharmaBatches GROUP BY DrugClass ORDER BY release_efficiency_pct DESC"
+  },
+  {
+    "id": "B16",
+    "module": "batch",
+    "difficulty": "medium",
+    "category": "time-series",
+    "question": "How many batches expired in the last 6 months? Show count by month.",
+    "reference_sql": "SELECT TOP 500 FORMAT(ExpiryDate, 'yyyy-MM') AS expiry_month, COUNT(*) AS expired_count FROM dbo.PharmaBatches WHERE ExpiryDate >= DATEADD(MONTH, -6, GETDATE()) AND ExpiryDate <= GETDATE() GROUP BY FORMAT(ExpiryDate, 'yyyy-MM') ORDER BY expiry_month"
+  },
+  {
+    "id": "B17",
+    "module": "batch",
+    "difficulty": "medium",
+    "category": "aggregation",
+    "question": "Show the count of process steps that had a deviation, grouped by step name.",
+    "reference_sql": "SELECT TOP 500 StepName, COUNT(*) AS deviation_count FROM dbo.BatchProcessSteps WHERE Deviation = 1 GROUP BY StepName ORDER BY deviation_count DESC"
+  },
+  {
+    "id": "B18",
+    "module": "batch",
+    "difficulty": "hard",
+    "category": "join",
+    "question": "For each drug class, show the total number of batches, QC pass rate, and recall rate.",
+    "reference_sql": "SELECT TOP 500 DrugClass, COUNT(*) AS total_batches, CAST(SUM(CASE WHEN QCStatus = 'Passed' THEN 1 ELSE 0 END) * 100.0 / COUNT(*) AS DECIMAL(5,2)) AS qc_pass_rate_pct, CAST(SUM(CAST(RecallFlag AS INT)) * 100.0 / COUNT(*) AS DECIMAL(5,2)) AS recall_rate_pct FROM dbo.PharmaBatches GROUP BY DrugClass ORDER BY total_batches DESC"
+  },
+  {
+    "id": "B19",
+    "module": "batch",
+    "difficulty": "hard",
+    "category": "ranking",
+    "question": "Rank operators by the number of process step deviations they are responsible for. Show top 10.",
+    "reference_sql": "SELECT TOP 10 OperatorID, COUNT(*) AS deviation_count, RANK() OVER (ORDER BY COUNT(*) DESC) AS deviation_rank FROM dbo.BatchProcessSteps WHERE Deviation = 1 GROUP BY OperatorID ORDER BY deviation_count DESC"
+  },
+  {
+    "id": "B20",
+    "module": "batch",
+    "difficulty": "hard",
+    "category": "statistical",
+    "question": "Show the average step duration in minutes and average yield per step name, with the coefficient of variation for yield.",
+    "reference_sql": "SELECT TOP 500 StepName, AVG(CAST(DurationMinutes AS FLOAT)) AS avg_duration_min, AVG(CAST(YieldPercent AS FLOAT)) AS avg_yield_pct, CASE WHEN AVG(CAST(YieldPercent AS FLOAT)) > 0 THEN CAST(STDEV(CAST(YieldPercent AS FLOAT)) * 100.0 / AVG(CAST(YieldPercent AS FLOAT)) AS DECIMAL(5,2)) ELSE NULL END AS yield_cv_pct FROM dbo.BatchProcessSteps WHERE YieldPercent IS NOT NULL GROUP BY StepName ORDER BY avg_yield_pct DESC"
+  },
+  {
+    "id": "M11",
+    "module": "mes",
+    "difficulty": "easy",
+    "category": "aggregation",
+    "question": "How many production orders exist per production line?",
+    "reference_sql": "SELECT TOP 500 ProductionLine, COUNT(*) AS order_count FROM dbo.MESProductionOrders GROUP BY ProductionLine ORDER BY order_count DESC"
+  },
+  {
+    "id": "M12",
+    "module": "mes",
+    "difficulty": "easy",
+    "category": "aggregation",
+    "question": "What is the distribution of downtime events by impact level (Critical, Major, Minor)?",
+    "reference_sql": "SELECT TOP 500 Impact, COUNT(*) AS event_count FROM dbo.MESDowntimeEvents GROUP BY Impact ORDER BY event_count DESC"
+  },
+  {
+    "id": "M13",
+    "module": "mes",
+    "difficulty": "easy",
+    "category": "lookup",
+    "question": "List all distinct equipment types tracked in the equipment logs.",
+    "reference_sql": "SELECT TOP 500 EquipmentType FROM dbo.MESEquipmentLogs GROUP BY EquipmentType ORDER BY EquipmentType"
+  },
+  {
+    "id": "M14",
+    "module": "mes",
+    "difficulty": "medium",
+    "category": "aggregation",
+    "question": "Show the average OEE availability, performance, and quality components per production area.",
+    "reference_sql": "SELECT TOP 500 Area, AVG(CAST(OEE_Availability AS FLOAT)) AS avg_availability, AVG(CAST(OEE_Performance AS FLOAT)) AS avg_performance, AVG(CAST(OEE_Quality AS FLOAT)) AS avg_quality FROM dbo.MESProductionOrders WHERE OEE_Availability IS NOT NULL AND OEE_Performance IS NOT NULL AND OEE_Quality IS NOT NULL GROUP BY Area ORDER BY avg_availability DESC"
+  },
+  {
+    "id": "M15",
+    "module": "mes",
+    "difficulty": "medium",
+    "category": "aggregation",
+    "question": "What is the total downtime by reason category? Show count and average duration per category.",
+    "reference_sql": "SELECT TOP 500 ReasonCategory, COUNT(*) AS event_count, SUM(DurationMinutes) AS total_minutes, AVG(CAST(DurationMinutes AS FLOAT)) AS avg_duration_min FROM dbo.MESDowntimeEvents GROUP BY ReasonCategory ORDER BY total_minutes DESC"
+  },
+  {
+    "id": "M16",
+    "module": "mes",
+    "difficulty": "medium",
+    "category": "filtering",
+    "question": "Which production orders are currently In Progress? Show work order number, product name, production line, and planned end date.",
+    "reference_sql": "SELECT TOP 500 WorkOrderNumber, ProductName, ProductionLine, PlannedEndDate FROM dbo.MESProductionOrders WHERE Status = 'In Progress' ORDER BY PlannedEndDate ASC"
+  },
+  {
+    "id": "M17",
+    "module": "mes",
+    "difficulty": "medium",
+    "category": "time-series",
+    "question": "Show total unplanned downtime minutes by production line per month for the prior calendar year.",
+    "reference_sql": "SELECT TOP 500 FORMAT(StartTime, 'yyyy-MM') AS month, ProductionLine, SUM(DurationMinutes) AS unplanned_downtime_min FROM dbo.MESDowntimeEvents WHERE Category = 'Unplanned' AND YEAR(StartTime) = YEAR(GETDATE()) - 1 GROUP BY FORMAT(StartTime, 'yyyy-MM'), ProductionLine ORDER BY month, ProductionLine"
+  },
+  {
+    "id": "M18",
+    "module": "mes",
+    "difficulty": "hard",
+    "category": "join",
+    "question": "For each production line, show total planned quantity, actual quantity produced, and schedule adherence rate (actual vs planned quantity percentage).",
+    "reference_sql": "SELECT TOP 500 ProductionLine, SUM(PlannedQuantity) AS total_planned, SUM(ISNULL(ActualQuantity, 0)) AS total_actual, CAST(SUM(ISNULL(CAST(ActualQuantity AS FLOAT), 0)) * 100.0 / NULLIF(SUM(CAST(PlannedQuantity AS FLOAT)), 0) AS DECIMAL(5,2)) AS schedule_adherence_pct FROM dbo.MESProductionOrders WHERE Status = 'Completed' GROUP BY ProductionLine ORDER BY schedule_adherence_pct DESC"
+  },
+  {
+    "id": "M19",
+    "module": "mes",
+    "difficulty": "hard",
+    "category": "ranking",
+    "question": "Identify the top 10 equipment units with the highest total breakdown duration in equipment logs.",
+    "reference_sql": "SELECT TOP 10 EquipmentID, EquipmentName, SUM(DurationMinutes) AS total_breakdown_min, COUNT(*) AS breakdown_events FROM dbo.MESEquipmentLogs WHERE State = 'Breakdown' GROUP BY EquipmentID, EquipmentName ORDER BY total_breakdown_min DESC"
+  },
+  {
+    "id": "M20",
+    "module": "mes",
+    "difficulty": "hard",
+    "category": "statistical",
+    "question": "For each production line, compute the mean time between failures (MTBF) in hours: total operating hours divided by number of breakdown events.",
+    "reference_sql": "SELECT TOP 500 el.ProductionLine, CAST(SUM(CASE WHEN el.State = 'Running' THEN el.DurationMinutes ELSE 0 END) / 60.0 AS DECIMAL(10,2)) AS total_running_hours, COUNT(CASE WHEN el.State = 'Breakdown' THEN 1 END) AS breakdown_count, CAST(SUM(CASE WHEN el.State = 'Running' THEN el.DurationMinutes ELSE 0 END) / 60.0 / NULLIF(COUNT(CASE WHEN el.State = 'Breakdown' THEN 1 END), 0) AS DECIMAL(10,2)) AS mtbf_hours FROM dbo.MESEquipmentLogs el GROUP BY el.ProductionLine ORDER BY mtbf_hours DESC"
+  },
+  {
+    "id": "C11",
+    "module": "cip",
+    "difficulty": "easy",
+    "category": "aggregation",
+    "question": "How many CIP cycles were performed per equipment type?",
+    "reference_sql": "SELECT TOP 500 EquipmentType, COUNT(*) AS cycle_count FROM dbo.CIPCycles GROUP BY EquipmentType ORDER BY cycle_count DESC"
+  },
+  {
+    "id": "C12",
+    "module": "cip",
+    "difficulty": "easy",
+    "category": "aggregation",
+    "question": "What is the average final pH of CIP cycles by recipe name?",
+    "reference_sql": "SELECT TOP 500 RecipeName, AVG(CAST(FinalpH AS FLOAT)) AS avg_final_ph FROM dbo.CIPCycles WHERE FinalpH IS NOT NULL GROUP BY RecipeName ORDER BY avg_final_ph DESC"
+  },
+  {
+    "id": "C13",
+    "module": "cip",
+    "difficulty": "easy",
+    "category": "lookup",
+    "question": "List all distinct chemicals used across CIP step details.",
+    "reference_sql": "SELECT TOP 500 ChemicalUsed FROM dbo.CIPStepDetails GROUP BY ChemicalUsed ORDER BY ChemicalUsed"
+  },
+  {
+    "id": "C14",
+    "module": "cip",
+    "difficulty": "medium",
+    "category": "aggregation",
+    "question": "Show the average TOC reading and pass rate per equipment type for CIP cycles.",
+    "reference_sql": "SELECT TOP 500 EquipmentType, AVG(CAST(FinalTOC AS FLOAT)) AS avg_final_toc, CAST(SUM(CASE WHEN Result = 'Pass' THEN 1 ELSE 0 END) * 100.0 / COUNT(*) AS DECIMAL(5,2)) AS pass_rate_pct FROM dbo.CIPCycles WHERE FinalTOC IS NOT NULL GROUP BY EquipmentType ORDER BY pass_rate_pct DESC"
+  },
+  {
+    "id": "C15",
+    "module": "cip",
+    "difficulty": "medium",
+    "category": "filtering",
+    "question": "Which CIP cycles had a final TOC reading above the TOC limit? Show cycle number, equipment name, recipe name, final TOC, and TOC limit.",
+    "reference_sql": "SELECT TOP 500 CycleNumber, EquipmentName, RecipeName, FinalTOC, TOCLimit FROM dbo.CIPCycles WHERE FinalTOC > TOCLimit ORDER BY FinalTOC DESC"
+  },
+  {
+    "id": "C16",
+    "module": "cip",
+    "difficulty": "medium",
+    "category": "time-series",
+    "question": "Show the monthly count of CIP cycles and average duration by month for the prior calendar year.",
+    "reference_sql": "SELECT TOP 500 FORMAT(StartTime, 'yyyy-MM') AS month, COUNT(*) AS cycle_count, AVG(CAST(TotalDurationMinutes AS FLOAT)) AS avg_duration_min FROM dbo.CIPCycles WHERE YEAR(StartTime) = YEAR(GETDATE()) - 1 GROUP BY FORMAT(StartTime, 'yyyy-MM') ORDER BY month"
+  },
+  {
+    "id": "C17",
+    "module": "cip",
+    "difficulty": "medium",
+    "category": "compliance",
+    "question": "For each recipe name, what percentage of CIP cycles passed both conductivity and TOC limits?",
+    "reference_sql": "SELECT TOP 500 RecipeName, COUNT(*) AS total_cycles, CAST(SUM(CASE WHEN FinalConductivity <= ConductivityLimit AND FinalTOC <= TOCLimit THEN 1 ELSE 0 END) * 100.0 / COUNT(*) AS DECIMAL(5,2)) AS dual_compliance_pct FROM dbo.CIPCycles WHERE FinalConductivity IS NOT NULL AND FinalTOC IS NOT NULL GROUP BY RecipeName ORDER BY dual_compliance_pct DESC"
+  },
+  {
+    "id": "C18",
+    "module": "cip",
+    "difficulty": "hard",
+    "category": "join",
+    "question": "For each CIP step name, show average flow rate deviation (actual vs setpoint), average duration overage (actual vs setpoint seconds), and count of failed steps.",
+    "reference_sql": "SELECT TOP 500 StepName, AVG(ABS(CAST(FlowRate AS FLOAT) - CAST(SetpointFlowRate AS FLOAT))) AS avg_flow_deviation, AVG(CAST(DurationSeconds - SetpointDuration AS FLOAT)) AS avg_duration_overage_sec, SUM(CASE WHEN Status = 'Failed' THEN 1 ELSE 0 END) AS failed_step_count FROM dbo.CIPStepDetails GROUP BY StepName ORDER BY avg_flow_deviation DESC"
+  },
+  {
+    "id": "C19",
+    "module": "cip",
+    "difficulty": "hard",
+    "category": "join",
+    "question": "Show the top 10 equipment units ranked by CIP failure rate, including total cycles and failed cycles.",
+    "reference_sql": "SELECT TOP 10 EquipmentName, COUNT(*) AS total_cycles, SUM(CASE WHEN Result = 'Fail' THEN 1 ELSE 0 END) AS failed_cycles, CAST(SUM(CASE WHEN Result = 'Fail' THEN 1 ELSE 0 END) * 100.0 / COUNT(*) AS DECIMAL(5,2)) AS failure_rate_pct FROM dbo.CIPCycles GROUP BY EquipmentName ORDER BY failure_rate_pct DESC"
+  },
+  {
+    "id": "C20",
+    "module": "cip",
+    "difficulty": "hard",
+    "category": "statistical",
+    "question": "For each CIP cycle that failed, show the cycle number, equipment name, number of failed steps, and the step with the highest temperature deviation from setpoint.",
+    "reference_sql": "SELECT TOP 500 c.CycleNumber, c.EquipmentName, COUNT(s.StepID) AS total_failed_steps, MAX(ABS(CAST(s.ActualTemp AS FLOAT) - CAST(s.SetpointTemp AS FLOAT))) AS max_temp_deviation FROM dbo.CIPCycles c INNER JOIN dbo.CIPStepDetails s ON c.CycleID = s.CycleID WHERE c.Result = 'Fail' AND s.Status = 'Failed' GROUP BY c.CycleNumber, c.EquipmentName ORDER BY max_temp_deviation DESC"
+  }
+]
