@@ -1,16 +1,5 @@
-"""
-Phase 2 Database Setup — Creates tables and populates with realistic synthetic data.
-
-Tables created:
-  - BatchProcessSteps   (~12,000 rows)  — linked to existing PharmaBatches
-  - MESProductionOrders  (~3,000 rows)
-  - MESEquipmentLogs     (~15,000 rows)
-  - MESDowntimeEvents    (~5,000 rows)
-  - CIPCycles            (~4,000 rows)
-  - CIPStepDetails       (~20,000 rows)
-
-Run:  python setup_phase2.py
-"""
+# Creates and populates Phase 2 tables: BatchProcessSteps, MES*, CIP* (~59k rows total)
+# Run: python scripts/setup_phase2.py
 
 import os
 import sys

@@ -18,28 +18,16 @@ def handle_chat(
     engine: str = "local",
     module: str = "batch",
 ) -> ChatResponse:
-    """
-    Full pipeline: message → LLM → SQL → execute → analyse → chart.
-
-    Engine routing:
-      - "local"   → Ollama (full access: batch, mes, cip)
-      - "chatgpt" → OpenAI GPT (CIP only)
-      - "groq"    → Groq Llama (CIP only)
-
-    Module routing:
-      - "batch" → PharmaBatches + BatchProcessSteps
-      - "mes"   → MESProductionOrders + MESEquipmentLogs + MESDowntimeEvents
-      - "cip"   → CIPCycles + CIPStepDetails
-    """
+    # message -> LLM -> SQL -> execute -> analyse -> chart
     start = time.monotonic()
     is_external = engine in ("chatgpt", "groq")
 
-    # ── Step 0: Access control ──────────────────────────────────────
+    # check access
     ok, deny_msg = check_engine_access(engine, module)
     if not ok:
         return ChatResponse(error=deny_msg)
 
-    # ── Step 1: LLM processes the message ───────────────────────────
+    # call LLM
     try:
         if is_external:
             sql, chat_text = process_message_external(engine, message, history or [], module)
@@ -51,12 +39,12 @@ def handle_chat(
             error=f"The AI model ({engine}) is currently unavailable. {str(e)}"
         )
 
-    # ── Step 2: Conversational reply ────────────────────────────────
+    # conversational reply — no SQL needed
     if chat_text is not None:
         _safe_log(username, message, "", 0, _ms(start), engine=engine, module=module)
         return ChatResponse(explanation=chat_text)
 
-    # ── Step 3: Execute validated SQL (module-scoped) ───────────────
+    # run the query
     results, db_error = execute_safe_query(sql, module)
 
     if db_error:
@@ -65,7 +53,7 @@ def handle_chat(
 
     row_count = len(results)
 
-    # ── Step 4: Analyse + chart recommendation ──────────────────────
+    # analyse results + chart
     explanation = f"Query returned {row_count} row(s)."
     chart: ChartData | None = None
 
@@ -81,7 +69,7 @@ def handle_chat(
     except Exception as e:
         logger.error(f"Chart analysis failed ({engine}/{module}): {e}", exc_info=True)
 
-    # ── Fallback: auto-chart if LLM missed it ──────────────────────
+    # auto-chart fallback
     if chart is None and results and _user_wants_chart(message):
         chart = _auto_chart(message, results)
         if chart:
@@ -98,7 +86,7 @@ def handle_chat(
     )
 
 
-# ── Helpers ──────────────────────────────────────────────────────────
+# helpers
 
 def _ms(start: float) -> int:
     return int((time.monotonic() - start) * 1000)

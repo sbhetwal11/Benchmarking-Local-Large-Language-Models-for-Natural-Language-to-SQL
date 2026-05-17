@@ -45,6 +45,4 @@ to the older Q4_0 format used by Meditron 7B.
 ### Meditron 7B context window note
 Meditron 7B's context window (2,048 tokens) is substantially smaller than the other models
 (32,768–131,072 tokens). The system prompt plus schema occupies approximately 1,800–2,000
-tokens, leaving minimal space for SQL generation. This architectural constraint is a primary
-contributor to its 0% SQL compliance and 100% hallucination rate, and should be reported
-alongside its domain-specificity as a confounding factor.
+tokens, leaving minimal space for SQL generation. This is a key confound in interpreting Meditron's compliance and hallucination results.

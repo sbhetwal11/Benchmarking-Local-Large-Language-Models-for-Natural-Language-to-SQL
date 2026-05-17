@@ -1,38 +1,14 @@
-# Benchmarking Local Large Language Models for Natural-Language-to-SQL Querying in Biopharmaceutical Manufacturing
+# Benchmarking Local LLMs for NLQ-to-SQL in Biopharmaceutical Manufacturing
 
 **Sagar Bhetwal · Rajan Bastakoti · Nirajan Acharya · Gaurav Gupta**
 
-> Preprint — May 2026
+Preprint — May 2026
 
 ---
 
-## Abstract
+This repo contains the paper, benchmark data, and system code from our study evaluating four locally deployed 7B–8B LLMs on natural-language-to-T-SQL generation over a synthetic pharmaceutical manufacturing database (PharmaBatchDB). All inference ran on a consumer laptop, no cloud compute.
 
-An empirical benchmark evaluating four locally deployed 7B–8B parameter LLMs (Qwen 2.5 Coder 7B, Llama 3.1 8B, Mistral 7B, Meditron 7B) on natural-language-to-T-SQL generation over a synthetic pharmaceutical manufacturing database (PharmaBatchDB) on consumer-grade CPU hardware. The study assesses SQL compliance, hallucination rate, factual consistency, and inference throughput under GxP-aligned system constraints.
-
----
-
-## Repository Structure
-
-```
-├── paper/
-│   ├── main_v4.tex          # Main manuscript (LaTeX)
-│   └── references.bib       # Bibliography
-├── benchmark/
-│   ├── benchmark_questions.json   # 60-question evaluation set
-│   ├── benchmark_results.json     # Full results (n=60, all models)
-│   ├── hardware_profile.md        # Hardware specification
-│   └── survey_questions.txt       # Practitioner survey instrument
-├── api/                     # PharmaBatchDB AI system source code
-├── frontend/                # Browser UI (single-file HTML/JS)
-├── scripts/                 # Data generation & benchmark execution scripts
-├── schema.md                # PharmaBatchDB synthetic schema (source of truth)
-└── requirements.txt         # Python dependencies
-```
-
----
-
-## Key Results
+## Results summary
 
 | Model | SQL Compliance | Hallucination Rate | ROUGE-L |
 |---|---|---|---|
@@ -41,70 +17,55 @@ An empirical benchmark evaluating four locally deployed 7B–8B parameter LLMs (
 | Mistral 7B | 25.00% (15/60) | 75.00% | 0.496 |
 | Meditron 7B | 0.00% (0/60) | 100% | 0.005 |
 
-Wilson 95% confidence intervals reported in full results table in the paper.
+Full results with Wilson 95% CIs are in the paper.
 
----
+## What's in here
 
-## Reproducing the Benchmark
+```
+paper/          manuscript (LaTeX + bib)
+benchmark/      60 questions, full results (n=60), hardware spec, survey instrument
+api/            FastAPI backend — the actual NLQ pipeline
+frontend/       single-file browser UI
+scripts/        data generation + benchmark runner scripts
+schema.md       PharmaBatchDB schema — all 7 tables
+requirements.txt
+```
 
-### Prerequisites
+## Running it yourself
 
-- Python 3.10+
-- MS SQL Server (or SQL Server Express) with `PharmaBatchDB` database
-- Ollama with the following models pulled:
-  - `ollama pull qwen2.5-coder:7b`
-  - `ollama pull llama3.1:8b`
-  - `ollama pull mistral:7b`
-  - `ollama pull meditron:7b`
+You'll need Python 3.10+, MS SQL Server Express with PharmaBatchDB, and Ollama with the models pulled:
 
-### Setup
+```
+ollama pull qwen2.5-coder:7b
+ollama pull llama3.1:8b
+ollama pull mistral:7b
+ollama pull meditron:7b
+```
+
+Then:
 
 ```bash
 pip install -r requirements.txt
-cp .env.example .env   # fill in DB credentials
-```
-
-### Generate synthetic database
-
-```bash
-python scripts/setup_phase2.py
-```
-
-### Run benchmark
-
-```bash
-python scripts/run_benchmark_new30.py
+cp .env.example .env    # add your DB credentials
+python scripts/setup_phase2.py          # generate synthetic data
+python scripts/run_benchmark_new30.py   # run the benchmark
 python scripts/compute_combined_metrics.py
 ```
 
----
-
-## System Architecture
-
-The PharmaBatchDB AI system consists of:
-
-- **FastAPI backend** (`api/`) — NLQ → SQL pipeline with sqlglot AST validation
-- **Ollama integration** — local LLM inference, no data leaves the machine
-- **Read-only SQL user** — all queries execute under `ai_readonly` credentials
-- **Append-only audit log** — every query logged with model, timestamp, generated SQL
-
----
+The pipeline: NLQ → FastAPI → Ollama → sqlglot AST validation → read-only SQL Server → audit log. Nothing leaves the machine.
 
 ## Citation
 
 ```bibtex
 @article{bhetwal2026pharma,
-  author  = {Bhetwal, Sagar and Bastakoti, Rajan and Acharya, Nirajan and Gupta, Gaurav},
-  title   = {Benchmarking Local Large Language Models for Natural-Language-to-SQL
-             Querying in Biopharmaceutical Manufacturing: An Empirical Benchmark
-             on Consumer-Grade Hardware},
-  year    = {2026},
-  note    = {Preprint}
+  author = {Bhetwal, Sagar and Bastakoti, Rajan and Acharya, Nirajan and Gupta, Gaurav},
+  title  = {Benchmarking Local Large Language Models for Natural-Language-to-SQL
+            Querying in Biopharmaceutical Manufacturing},
+  year   = {2026},
+  note   = {Preprint}
 }
 ```
 
----
-
 ## License
 
-MIT License — see `LICENSE` for details.
+MIT

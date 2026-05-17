@@ -1,6 +1,6 @@
 \documentclass[11pt,a4paper]{article}
 
-% ── Packages ─────────────────────────────────────────────────────────
+% packages
 \usepackage[margin=2.5cm]{geometry}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
@@ -34,7 +34,7 @@
 \usepackage{tikz}
 \usetikzlibrary{shapes.geometric, arrows.meta, positioning, fit, backgrounds}
 
-% ── Hyperlink colours ─────────────────────────────────────────────────
+% hyperlink colours
 \hypersetup{
   colorlinks=true,
   linkcolor=blue!60!black,
@@ -42,18 +42,18 @@
   urlcolor=blue!60!black
 }
 
-% ── Header / footer ───────────────────────────────────────────────────
+% header/footer
 \pagestyle{fancy}
 \fancyhf{}
 \rhead{\small\textit{Localised LLMs in Biopharma Manufacturing}}
 \lhead{\small\textit{Bhetwal et al., 2026}}
 \cfoot{\thepage}
 
-% ── Section formatting ────────────────────────────────────────────────
+% section formatting
 \titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
 \titleformat{\subsection}{\normalsize\bfseries}{\thesubsection.}{0.5em}{}
 
-% ── Code listing style ────────────────────────────────────────────────
+% code listing style
 \lstset{
   basicstyle=\footnotesize\ttfamily,
   breaklines=true,
@@ -61,15 +61,14 @@
   backgroundcolor=\color{gray!8}
 }
 
-% ── Author TODO helper ────────────────────────────────────────────────
+% helpers
 \newcommand{\TODO}[1]{\textcolor{red}{\textbf{[TODO: #1]}}}
 \newcommand{\CITE}[1]{\textcolor{orange}{\textbf{[CITE: #1]}}}
 \newcommand{\FILL}[1]{\textcolor{blue!70!black}{\textit{[#1]}}}
 
-% ─────────────────────────────────────────────────────────────────────
 \begin{document}
 
-% ── Title block ───────────────────────────────────────────────────────
+% title
 \hypersetup{pageanchor=false}   % suppress duplicate page.1 PDF anchor warning
 \begin{titlepage}
 \centering
@@ -113,11 +112,10 @@ $^{3}$Youngstown State University, Youngstown, Ohio, United States; \href{mailto
 \end{titlepage}
 \hypersetup{pageanchor=true}    % re-enable page anchors after title page
 
-% ─────────────────────────────────────────────────────────────────────
 \clearpage
 \pagenumbering{arabic}          % reset page counter to 1, clears duplicate anchor
 
-% ── Abstract ──────────────────────────────────────────────────────────
+% abstract
 \begin{abstract}
 \textbf{Background:}
 Biopharmaceutical manufacturing organisations operate under regulatory frameworks---including
@@ -191,7 +189,6 @@ hallucination rate, GxP-aligned, empirical benchmark, consumer-grade hardware
 \tableofcontents
 \newpage
 
-% ─────────────────────────────────────────────────────────────────────
 \section{Introduction}
 \label{sec:intro}
 
@@ -217,12 +214,10 @@ residency requirements under GDPR, EU GMP Annex 11, and FDA 21 CFR Part 11, and 
 exposure to a third-party API provider would represent a significant competitive and
 regulatory risk. The average cost of a healthcare sector data breach reached
 USD 9.77 million in 2024 \citep{ibm2024breach}, a figure that underscores
-the financial and regulatory stakes of data exposure. Local deployment of open-source
-LLMs via tools like Ollama offers an alternative whose core design properties---inference
-prompts and generated outputs remaining within the local machine and network perimeter,
-audit trail under institutional control---are intrinsically aligned with data sovereignty
-requirements under the tested local configuration. AI adoption in pharmaceutical operations has accelerated substantially, driven by
-regulatory pressure to improve data integrity and by the maturing of local inference
+the financial and regulatory stakes of data exposure. Ollama and similar inference engines make it practical to run open-source LLMs on local
+hardware, keeping inference prompts, model outputs, and audit logs within the facility's
+own infrastructure. AI adoption in pharmaceutical operations has grown steadily, driven by
+regulatory pressure on data integrity and by the availability of local inference
 infrastructure \citep{fdaema2026aiguidance}.
 
 The practical question, then, is whether models small enough to run on workstation
@@ -253,21 +248,20 @@ This study addresses two research questions:
   pharmaceutical manufacturing schemas?
 \end{enumerate}
 
-% ─────────────────────────────────────────────────────────────────────
 \section{Background and Related Work}
 \label{sec:background}
 
 \subsection{Text-to-SQL in Biomedical Domains}
 
 Natural language interfaces to relational databases have been studied since at least the
-early 2000s, but the practical landscape changed substantially with the arrival of
-transformer-based models \citep{li2024dawn}. Contemporary systems achieve over 90\%
+early 2000s, though the field shifted considerably once transformer-based models became practical
+\citep{li2024dawn}. Contemporary systems achieve over 90\%
 execution accuracy on Spider benchmarks using sub-10B parameter models. Execution
 accuracy on a curated benchmark schema, however, is not the same thing as semantic
 correctness on an enterprise schema where column names are abbreviations, foreign key
 relationships are implicit, and domain vocabulary is highly specific
 \citep{luoma2025snails}. The gap between benchmark performance and deployment
-performance is one of the persistent frustrations in this field.
+performance remains a recurring problem in this field.
 
 The BiomedSQL benchmark \citep{biomedsql2025arxiv} illustrates the difficulty well.
 Frontier models like GPT-4o can outperform human annotators on syntactic SQL generation
@@ -278,7 +272,7 @@ models specifically, performance degradation becomes pronounced on multi-sentenc
 implicitly reasoned queries---a pattern consistently observed in complex cross-domain text-to-SQL benchmarks \citep{li2024bird}---which is precisely the kind of
 question an operations analyst might ask about a complex manufacturing dataset.
 
-Hallucination in SQL generation deserves particular attention in regulated contexts.
+Hallucination in SQL generation is a specific concern in regulated contexts.
 Studies of LLMs applied to clinical trial eligibility queries have reported hallucination
 rates of 21--50\% \citep{jmirmedinform2025hallucination}, with the most common failure
 mode being the generation of plausible-sounding but nonexistent table or column names.
@@ -320,22 +314,20 @@ For a local NLQ system, this translates into concrete requirements: complete que
 logs, read-only database access, and no autonomous execution of model-generated SQL
 without human or system-level validation.
 
-% ─────────────────────────────────────────────────────────────────────
 \section{Methods}
 \label{sec:methods}
 
 \subsection{Study Design}
 
-This study used a quantitative benchmark design. Four locally deployed LLMs were
-evaluated on a domain-specific NLQ-to-T-SQL evaluation set constructed from a synthetic
-pharmaceutical manufacturing database, under identical conditions on consumer-grade
-hardware. The design is observational and non-interventional: no human participants were
-involved, and all data were generated synthetically or derived from model outputs.
+Four locally deployed LLMs were benchmarked on a domain-specific NLQ-to-T-SQL question
+set built from a synthetic pharmaceutical manufacturing database. All models ran under
+identical conditions on the same consumer-grade laptop. No human participants were
+involved; all data are synthetic or derived from model outputs.
 
-No single established reporting guideline covers NLQ-to-SQL benchmark evaluations of this type.
-The methods section is written to support full replication: hardware specifications, software versions,
-prompt structure, evaluation metrics, and statistical tests are fully specified. The benchmark
-questions, reference queries, and evaluation harness are openly available (see Data Availability Statement).
+There is no standard reporting template for this type of evaluation. The section below
+covers hardware, software versions, prompt design, metrics, and statistical approach in
+enough detail for replication. The benchmark questions, reference queries, and evaluation
+harness are openly available (see Data Availability Statement).
 
 \subsection{System Architecture}
 
@@ -620,7 +612,6 @@ Question difficulty labels (easy/medium/hard) were assigned by the author prior 
 running any model evaluation, based on the number of tables joined, the presence of
 aggregation or window functions, and the specificity of filter conditions.
 
-% ─────────────────────────────────────────────────────────────────────
 \section{Results}
 \label{sec:results}
 
@@ -988,7 +979,6 @@ of this study. No Bonferroni or Holm correction has been applied across pairwise
 comparisons; the primary purpose of the tests is to characterise the magnitude and
 direction of differences, not to provide confirmatory inference.
 
-% ─────────────────────────────────────────────────────────────────────
 \section{Discussion}
 \label{sec:discussion}
 
@@ -1308,7 +1298,6 @@ without prompt engineering. Performance may change substantially with few-shot e
 schema annotations, or retrieval-augmented schema presentation. The reported compliance
 rates should not be assumed to represent the ceiling of achievable performance.
 
-% ─────────────────────────────────────────────────────────────────────
 \section{Conclusion}
 \label{sec:conclusion}
 
@@ -1386,7 +1375,6 @@ the findings and limitations above, rather than from generic NLP research trends
   most strongly predict local versus cloud AI preference in manufacturing settings.
 \end{itemize}
 
-% ─────────────────────────────────────────────────────────────────────
 \section*{Data Availability Statement}
 
 The evaluation harness, benchmark question set (\texttt{benchmark\_questions.json}),
@@ -1413,7 +1401,6 @@ The authors declare no conflicts of interest.
 
 None declared.
 
-% ─────────────────────────────────────────────────────────────────────
 \bibliographystyle{abbrvnat}
 \bibliography{references}
 

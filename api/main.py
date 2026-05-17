@@ -112,7 +112,7 @@ async def chat(
     return handle_chat(body.message, user["username"], history, body.engine, body.module)
 
 
-# ── Dashboard endpoints ─────────────────────────────────────────────
+# dashboard endpoints
 
 @app.get("/api/dashboard/batch", response_model=DashboardResponse, tags=["Dashboard"])
 async def dashboard_batch(request: Request, user: dict = Depends(get_current_user)):
@@ -139,7 +139,7 @@ async def filters(module: str, user: dict = Depends(get_current_user)):
     return get_filter_options(module)
 
 
-# ── Research endpoints ──────────────────────────────────────────────
+# research endpoints
 
 @app.get("/api/research/survey/definition", tags=["Research"])
 async def survey_definition():
@@ -242,7 +242,7 @@ async def audit_stats(user: dict = Depends(get_current_user)):
     }
 
 
-# ── Auth proxy ──────────────────────────────────────────────────────
+# auth proxy
 
 @app.post("/api/token", tags=["Auth"], include_in_schema=True)
 async def proxy_token(request: Request):
